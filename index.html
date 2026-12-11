@@ -466,6 +466,15 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex
         </div>
       </div>
       <div class="card">
+        <div class="ct">요청 알림 발송 <span style="font-size:10px;letter-spacing:0;color:var(--muted)">(고객 요청 → 카카오 알림톡)</span></div>
+        <div id="nf-state" style="font-size:12px;color:var(--muted);margin-bottom:9px">불러오는 중...</div>
+        <div class="fg"><label class="fl">카카오 채널 ID (솔라피 → 카카오 채널 연동 후 표시)</label><input class="fi" id="nf-pf" placeholder="채널 심사 통과 후 입력" maxlength="60" autocomplete="off"></div>
+        <div class="fg"><label class="fl">알림톡 템플릿 ID (템플릿 검수 통과 후 표시)</label><input class="fi" id="nf-tpl" placeholder="템플릿 검수 통과 후 입력" maxlength="60" autocomplete="off"></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;cursor:pointer"><input type="checkbox" id="nf-on" style="width:18px;height:18px"> 알림 발송 사용</label>
+        <button class="btn bp bfw" id="nf-save" onclick="saveNotifyCfg()">저장</button>
+        <div style="font-size:11px;color:var(--muted);margin-top:7px;line-height:1.6">받는 사람 번호는 「사업장」 탭 → 사업장 수정 화면에서 사업장별로 넣습니다</div>
+      </div>
+      <div class="card">
         <div class="ct">협력사 관리 <span style="font-size:10px;letter-spacing:0;color:var(--muted)">(용역 업체 전용 조회 계정)</span></div>
         <div id="partners-list" style="margin-bottom:9px"></div>
         <div style="display:flex;gap:7px">
@@ -580,6 +589,12 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex
       <div id="s-clients"></div>
       <button class="btn bo bsm" type="button" onclick="addClientField()" style="margin-top:7px">+ 계정 추가</button>
       <div style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6">계정을 등록하면 이 사업장 전용 주소가 생기고, 소속 근로자 화면에 「요청」 탭이 나타납니다</div>
+    </div>
+    <div class="fg">
+      <label class="fl">요청 알림 받을 번호 (카카오톡, 최대 5명)</label>
+      <div id="s-alerts"></div>
+      <button class="btn bo bsm" type="button" id="s-alert-add" onclick="addAlertField()" style="margin-top:7px">+ 번호 추가</button>
+      <div id="s-alert-hint" style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6">고객 요청이 등록되면 이 번호의 카카오톡으로 알림이 갑니다 (예: 미화 팀장, 본사 담당자)</div>
     </div>
     <input type="hidden" id="s-eid">
     <button class="btn bp bfw" onclick="saveSite()" style="margin-top:11px">저장</button>
@@ -736,6 +751,7 @@ const C = {
   sessions:  () => db.collection('activeSessions'),
   partners:  () => db.collection('partners'),
   requests:  () => db.collection('requests'),
+  siteAlerts:() => db.collection('siteAlerts'),
 };
 
 // ══════════════════════════════════════
@@ -1028,7 +1044,7 @@ function goTab(t) {
   if(t==='as') renderSites();
   if(t==='aw') renderWorkers();
   if(t==='aset') {
-    renderPartners();
+    renderPartners(); loadNotifyCfg();
     const rs=document.getElementById('report-site');
     if(rs) rs.innerHTML='<option value="">전체 사업장</option>'+cachedSites.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
     if(!document.getElementById('report-month').value) {
@@ -1860,6 +1876,7 @@ function openSite(id=null) {
   document.getElementById('s-mgrtel').value=s?.mgrPhone||'';
   document.getElementById('s-clients').innerHTML='';
   (s?.clientUsers||[]).forEach(u=>addClientField(u.name,u.pin));
+  loadSiteAlerts(id);
   // 직무 필드 초기화
   document.getElementById('s-duties').innerHTML='';
   const duties=s?getSiteDuties(s):[];
@@ -1900,6 +1917,17 @@ async function saveSite() {
     if(clientUsers.some(u=>u.pin===cp)) { toast('고객사 계정끼리 PIN이 겹칩니다','ng'); return; }
     clientUsers.push({name:cn,pin:cp});
   }
+  // 요청 알림 받을 번호 수집
+  const alertPhones=[];
+  for(const f of document.querySelectorAll('.alert-field')) {
+    const an=f.querySelector('.alert-name').value.trim();
+    const ap=f.querySelector('.alert-phone').value.replace(/\D/g,'');
+    if(!an&&!ap) continue;
+    if(!/^01[016789]\d{7,8}$/.test(ap)) { toast(`알림 받을 번호를 확인하세요${an?` (${an})`:''} — 휴대폰 번호만 가능합니다`,'ng'); return; }
+    if(alertPhones.some(x=>x.phone===ap)) { toast('알림 받을 번호가 중복됩니다','ng'); return; }
+    alertPhones.push({name:an,phone:ap});
+  }
+  if(alertPhones.length>5) { toast('알림 받을 번호는 최대 5명까지입니다','ng'); return; }
   const data={
     name,
     mgrName:document.getElementById('s-mgr').value.trim(),
@@ -1915,8 +1943,11 @@ async function saveSite() {
     updatedAt:new Date().toISOString()
   };
   try {
+    let sid=eid;
     if(eid) await C.sites().doc(eid).update(data);
-    else await C.sites().add({...data,createdAt:new Date().toISOString()});
+    else sid=(await C.sites().add({...data,createdAt:new Date().toISOString()})).id;
+    // 알림 번호는 고객사 화면에서 읽히지 않도록 사업장 문서와 따로 저장 (불러오기에 실패한 상태면 덮어쓰지 않음)
+    if(siteAlertState==='ok') await C.siteAlerts().doc(sid).set({phones:alertPhones,updatedAt:new Date().toISOString()});
     const snap=await C.sites().orderBy('name').get();
     cachedSites=snap.docs.map(d=>({id:d.id,...d.data()}));
     cm('m-site'); renderSites(); setupASel(); applyReqTabs(); startReqLive(); toast(eid?'수정됨':'사업장 추가됨','ok');
@@ -1946,7 +1977,7 @@ function renderSites() {
 }
 async function delSite(id) {
   if(!confirm('사업장을 삭제하시겠습니까?')) return;
-  try { await C.sites().doc(id).delete(); cachedSites=cachedSites.filter(s=>s.id!==id); renderSites(); toast('삭제됨'); } catch(e) { toast('삭제 실패','ng'); }
+  try { await C.sites().doc(id).delete(); C.siteAlerts().doc(id).delete().catch(()=>{}); cachedSites=cachedSites.filter(s=>s.id!==id); renderSites(); toast('삭제됨'); } catch(e) { toast('삭제 실패','ng'); }
 }
 // ══════════════════════════════════════
 // PARTNERS (협력사 — 용역업체 전용 조회 계정)
@@ -2615,7 +2646,7 @@ function renderReqDetail() {
     ${where?`<div style="font-size:13px;font-weight:700;margin-bottom:8px">${esc(where)}</div>`:''}
     <div class="req-full">${esc(r.text)}</div>${ph(r.photos)}
     <div class="divider"></div>
-    <div class="tl-row"><div class="tl-dot on"></div><div><div class="tl-t">접수</div><div class="tl-s">${fmtDT(r.createdAt)} · ${esc(r.createdBy||'')}${r.source==='staff'&&r.regBy&&r.regBy!==r.createdBy?` (등록 ${esc(r.regBy)})`:''}</div></div></div>
+    <div class="tl-row"><div class="tl-dot on"></div><div><div class="tl-t">접수</div><div class="tl-s">${fmtDT(r.createdAt)} · ${esc(r.createdBy||'')}${r.source==='staff'&&r.regBy&&r.regBy!==r.createdBy?` (등록 ${esc(r.regBy)})`:''}</div>${staff&&r.notify?`<div class="tl-s" style="margin-top:3px;${r.notify.failed?'color:var(--ng)':''}">${notifyLine(r.notify)}</div>`:''}</div></div>
     <div class="tl-row"><div class="tl-dot${r.ackAt?' on':''}"></div><div><div class="tl-t">담당자 확인</div><div class="tl-s">${r.ackAt?`${fmtDT(r.ackAt)} · ${esc(r.ackBy||'')}`:'확인 대기 중'}</div></div></div>
     <div class="tl-row"><div class="tl-dot${r.status==='done'?' on':''}"></div><div style="flex:1;min-width:0"><div class="tl-t">처리 완료</div><div class="tl-s">${r.status==='done'?`${fmtDT(r.doneAt)} · ${esc(r.doneBy||'')}`:'처리 전'}</div>${r.status==='done'&&r.doneNote?`<div class="req-full" style="margin-top:7px">${esc(r.doneNote)}</div>`:''}${r.status==='done'?ph(r.donePhotos):''}</div></div>`;
   const acts=[];
@@ -2714,6 +2745,78 @@ function renderClientStatus() {
 }
 
 // ── 사업장 설정: 고객사 계정 · 링크 ──
+// ── 요청 알림 (문자 · 카카오 알림톡) ──
+let notifyCfgRaw={};
+let siteAlertState='ok';   // 'ok' 저장 가능 · 'loading' 불러오는 중 · 'fail' 불러오기 실패(덮어쓰기 방지)
+function notifyLine(n) {
+  const ch=n.ch==='kakao'?'카카오톡':n.ch==='sms'?'문자':'';
+  if(n.sent&&!n.failed) return `📨 알림 발송 ${n.sent}명${ch?` (${ch})`:''}`;
+  if(n.sent) return `📨 알림 ${n.sent}명 발송 · ${n.failed}명 실패 — ${esc(n.err||'')}`;
+  return `⚠️ 알림 발송 안 됨 — ${esc(n.err||'원인 미상')}`;
+}
+function addAlertField(name='',phone='') {
+  if(document.querySelectorAll('.alert-field').length>=5) { toast('최대 5명까지 등록할 수 있습니다','wa'); return; }
+  const div=document.createElement('div');
+  div.className='alert-field frow';
+  div.style.marginBottom='6px';
+  div.innerHTML=`<input class="fi alert-name" placeholder="이름 (예: 박팀장)" maxlength="20" style="flex:1;min-width:0">
+    <input class="fi alert-phone" placeholder="010-0000-0000" type="tel" inputmode="tel" maxlength="16" style="width:138px">
+    <button class="btn bd bsm" type="button" onclick="this.closest('.alert-field').remove()">삭제</button>`;
+  div.querySelector('.alert-name').value=name;
+  div.querySelector('.alert-phone').value=phone;
+  document.getElementById('s-alerts').appendChild(div);
+}
+async function loadSiteAlerts(id) {
+  const box=document.getElementById('s-alerts'), hint=document.getElementById('s-alert-hint'), add=document.getElementById('s-alert-add');
+  const base='고객 요청이 등록되면 이 번호의 카카오톡으로 알림이 갑니다 (예: 미화 팀장, 본사 담당자)';
+  box.innerHTML=''; hint.textContent=base; hint.style.color='var(--muted)'; add.disabled=false;
+  if(!id) { siteAlertState='ok'; return; }
+  siteAlertState='loading'; add.disabled=true; hint.textContent='알림 번호 불러오는 중...';
+  try {
+    const d=await withTimeout(C.siteAlerts().doc(id).get(),8000);
+    if(document.getElementById('s-eid').value!==id) return;   // 그 사이 다른 사업장 창을 열었으면 무시
+    box.innerHTML='';
+    ((d.exists&&d.data().phones)||[]).forEach(p=>addAlertField(p.name||'',fmtPhone(p.phone||'')));
+    siteAlertState='ok'; hint.textContent=base; add.disabled=false;
+  } catch(e) {
+    console.warn('siteAlerts load err',e);
+    if(document.getElementById('s-eid').value!==id) return;
+    siteAlertState='fail';
+    hint.textContent='알림 번호를 불러오지 못했습니다 — 기존 번호는 그대로 유지됩니다. 창을 닫고 다시 열어주세요.'; hint.style.color='var(--ng)';
+  }
+}
+function fmtPhone(p) { const d=String(p).replace(/\D/g,''); return d.length===11?`${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`:d.length===10?`${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`:d; }
+async function loadNotifyCfg() {
+  const st=document.getElementById('nf-state'), btn=document.getElementById('nf-save');
+  btn.disabled=true; st.textContent='불러오는 중...'; st.style.color='';
+  try {
+    const d=await withTimeout(C.config().doc('notify').get(),8000);
+    const c=d.exists?d.data():{};
+    notifyCfgRaw=c;
+    document.getElementById('nf-pf').value=c.pfId||'';
+    document.getElementById('nf-tpl').value=c.templateId||'';
+    document.getElementById('nf-on').checked=c.enabled!==false;
+    showNotifyState(c); btn.disabled=false;
+  } catch(e) { console.warn('notify cfg err',e); st.textContent='설정을 불러오지 못했습니다 — 탭을 다시 열어주세요'; st.style.color='var(--ng)'; }
+}
+function showNotifyState(c) {
+  const st=document.getElementById('nf-state');
+  let t, bad=false;
+  if(c.enabled===false) { t='현재: 알림 발송 꺼짐'; bad=true; }
+  else if(c.pfId&&c.templateId) t='현재: 카카오 알림톡으로 발송'+(c.sms===true&&c.from?' (실패 시 문자)':'');
+  else if(c.sms===true&&c.from) t='현재: 문자로 발송';
+  else { t='현재: 알림톡 설정 전 — 아직 발송되지 않습니다'; bad=true; }
+  st.textContent=t; st.style.color=bad?'var(--warn)':'var(--ok)';
+}
+async function saveNotifyCfg() {
+  const pfId=document.getElementById('nf-pf').value.trim(), templateId=document.getElementById('nf-tpl').value.trim();
+  const enabled=document.getElementById('nf-on').checked;
+  if(!!pfId!==!!templateId) { toast('카카오 채널 ID와 템플릿 ID는 둘 다 넣거나 둘 다 비워야 합니다','ng'); return; }
+  // 화면에 없는 값(문자 사용 설정 등)은 그대로 보존
+  const c={...notifyCfgRaw,pfId,templateId,enabled,updatedAt:new Date().toISOString()};
+  try { await withTimeout(C.config().doc('notify').set(c)); notifyCfgRaw=c; showNotifyState(c); toast('저장됨','ok'); }
+  catch(e) { toast('저장 실패 — 통신 상태를 확인해주세요','ng'); }
+}
 function addClientField(name='',pin='') {
   const div=document.createElement('div');
   div.className='client-field frow';
