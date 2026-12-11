@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brickifm-v20';
+const CACHE_NAME = 'brickifm-v21';
 const ASSETS = [
   './',
   './index.html',
