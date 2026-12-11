@@ -272,6 +272,37 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex
 #tp-wh .card{font-size:14px}
 .gb{font-size:17px;padding:18px}
 .gbar{font-size:13px}
+
+/* ── 고객 요청 ── */
+.nb{position:relative}
+.nbg{position:absolute;top:3px;left:50%;margin-left:7px;min-width:17px;height:17px;border-radius:9px;background:var(--ng);color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 4px;font-family:var(--mono)}
+.nbg.on{display:flex}
+.rq{background:var(--s1);border:1px solid var(--border);border-radius:var(--r2);padding:12px;margin-bottom:8px;cursor:pointer;transition:border-color .2s}
+.rq:hover{border-color:var(--Y)}
+.rq.urg{border-color:rgba(244,63,94,.55)}
+.rq-alert{display:none;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;padding:12px 13px;border-radius:var(--r2);background:rgba(244,63,94,.13);border:1px solid rgba(244,63,94,.55);font-size:13px;font-weight:700;cursor:pointer}
+.rq-alert.on{display:flex}
+.rq-alert span{font-size:11px;font-weight:500;color:var(--muted);flex-shrink:0}
+.rq-top{display:flex;align-items:center;gap:5px;margin-bottom:7px;flex-wrap:wrap}
+.rq-zone{font-size:13px;font-weight:700}
+.rq-body{font-size:14px;line-height:1.55;word-break:break-word;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rq-meta{font-size:11px;color:var(--muted);margin-top:7px}
+.rq-acts{display:flex;gap:6px;margin-top:10px}
+.rq-acts .btn{flex:1;padding:11px 8px}
+.rq-sec{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:1px;margin:14px 0 7px}
+.rq-sec:first-child{margin-top:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:8px 15px;border-radius:20px;border:1px solid var(--border);background:var(--s2);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+.chip.on{border-color:var(--Y);color:var(--Y);background:rgba(245,196,0,.08)}
+.tl-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.tl-row:last-child{border-bottom:none}
+.tl-dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex-shrink:0;background:var(--border)}
+.tl-dot.on{background:var(--ok)}
+.tl-t{font-size:13px;font-weight:700}
+.tl-s{font-size:11px;color:var(--muted);margin-top:2px}
+.req-full{font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+#tp-cq .fi,#tp-cq .fta,#m-reqnew .fi,#m-reqnew .fta,#m-reqdone .fta{font-size:15px}
+.cs-row{display:flex;align-items:center;gap:10px;padding:11px;background:var(--s1);border:1px solid var(--border);border-radius:var(--r3);margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -341,6 +372,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex
    </div>
   </div>
   <div class="sc" id="msc">
+    <div class="rq-alert" id="rq-alert" onclick="goTab('rq')"></div>
 
     <!-- 근로자 홈 -->
     <div class="tp on" id="tp-wh">
@@ -462,6 +494,30 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex
         <div id="monthly-report" style="margin-top:11px"></div>
       </div>
     </div>
+
+    <!-- 요청함 (근로자·관리자 공용) -->
+    <div class="tp" id="tp-rq">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;gap:8px">
+        <div style="font-size:15px;font-weight:700;flex-shrink:0">고객 요청</div>
+        <div style="display:flex;gap:6px;align-items:center;min-width:0">
+          <select class="fs" id="rq-site" onchange="renderReqTab()" style="width:auto;max-width:150px;padding:6px 9px;font-size:12px"></select>
+          <button class="btn bp bsm" id="rq-add" onclick="openReqNew()" style="flex-shrink:0">+ 요청 등록</button>
+        </div>
+      </div>
+      <div id="rq-list"></div>
+    </div>
+
+    <!-- 고객사: 요청 -->
+    <div class="tp" id="tp-cq">
+      <button class="gb" onclick="openReqNew()" style="background:var(--Y);color:var(--bg)">✏️ 새 요청 등록</button>
+      <div id="cq-list"></div>
+      <div id="cq-mgr"></div>
+    </div>
+
+    <!-- 고객사: 오늘 현황 -->
+    <div class="tp" id="tp-cs">
+      <div id="cs-body"></div>
+    </div>
   </div>
 
   <nav class="bn" id="bnav">
@@ -469,6 +525,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex
     <button class="nb hid" id="bn-wr" onclick="goTab('wr')"><div class="ni">📋</div><span>내 기록</span></button>
     <button class="nb hid" id="bn-ah" onclick="goTab('ah')"><div class="ni">📊</div><span>현황</span></button>
     <button class="nb hid" id="bn-ar" onclick="goTab('ar')"><div class="ni">📋</div><span>기록</span></button>
+    <button class="nb hid" id="bn-rq" onclick="goTab('rq')"><div class="ni">🔔</div><span>요청</span><b class="nbg" id="rq-badge"></b></button>
+    <button class="nb hid" id="bn-cq" onclick="goTab('cq')"><div class="ni">✏️</div><span>요청</span></button>
+    <button class="nb hid" id="bn-cs" onclick="goTab('cs')"><div class="ni">👥</div><span>오늘 현황</span></button>
     <button class="nb hid" id="bn-as" onclick="goTab('as')"><div class="ni">🏥</div><span>사업장</span></button>
     <button class="nb hid" id="bn-aw" onclick="goTab('aw')"><div class="ni">👥</div><span>근로자</span></button>
     <button class="nb hid" id="bn-aset" onclick="goTab('aset')"><div class="ni">⚙️</div><span>설정</span></button>
@@ -508,6 +567,19 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex
       <label class="fl">사업장 관리자 PIN (4자리, 선택)</label>
       <input class="fi" id="s-apin" type="password" placeholder="미설정 시 사업장 관리자 없음" maxlength="4">
       <div style="font-size:11px;color:var(--muted);margin-top:4px">이 PIN으로 로그인하면 해당 사업장만 볼 수 있습니다</div>
+    </div>
+    <div class="fg">
+      <label class="fl">담당 매니저 (고객사 화면에 표시, 선택)</label>
+      <div class="frow">
+        <input class="fi" id="s-mgr" placeholder="이름" maxlength="20">
+        <input class="fi" id="s-mgrtel" placeholder="010-0000-0000" type="tel" maxlength="20">
+      </div>
+    </div>
+    <div class="fg">
+      <label class="fl">고객사 접속 계정 (요청 등록 · 처리 결과 확인용)</label>
+      <div id="s-clients"></div>
+      <button class="btn bo bsm" type="button" onclick="addClientField()" style="margin-top:7px">+ 계정 추가</button>
+      <div style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6">계정을 등록하면 이 사업장 전용 주소가 생기고, 소속 근로자 화면에 「요청」 탭이 나타납니다</div>
     </div>
     <input type="hidden" id="s-eid">
     <button class="btn bp bfw" onclick="saveSite()" style="margin-top:11px">저장</button>
@@ -585,6 +657,39 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex
   </div>
 </div></div>
 
+<!-- 새 요청 -->
+<div class="mo moc" id="m-reqnew"><div class="md">
+  <div class="mh"><div class="mt2">새 요청</div><button class="mcl" onclick="cm('m-reqnew')">✕</button></div>
+  <div class="mb">
+    <div class="fg" id="rn-site-wrap" style="display:none"><label class="fl">사업장 *</label><select class="fs" id="rn-site" onchange="renderReqCats()"></select></div>
+    <div class="fg"><label class="fl">구분</label><div class="chips" id="rn-cat"></div></div>
+    <div class="fg"><label class="fl">위치</label><input class="fi" id="rn-zone" placeholder="예: 3층 상담실 앞 복도" maxlength="60"></div>
+    <div class="fg"><label class="fl">요청 내용 *</label><textarea class="fta" id="rn-text" placeholder="필요하신 내용을 적어주세요" maxlength="500" style="min-height:96px"></textarea></div>
+    <div class="fg"><label class="fl">사진 (선택, 최대 3장)</label><div class="pgrid" id="rn-photos"></div></div>
+    <div class="fg" id="rn-by-wrap" style="display:none"><label class="fl">요청자 (전화·구두로 받은 경우 고객 측 이름)</label><input class="fi" id="rn-by" maxlength="20" placeholder="비워두면 등록자 이름으로 기록"></div>
+    <label style="display:flex;align-items:center;gap:9px;font-size:14px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="rn-urg" style="width:18px;height:18px;accent-color:var(--ng)">긴급 — 바로 처리가 필요합니다</label>
+    <button class="btn bp bfw" id="rn-submit" onclick="submitReq()" style="padding:14px;font-size:15px">요청 보내기</button>
+  </div>
+</div></div>
+
+<!-- 요청 상세 -->
+<div class="mo" id="m-req"><div class="md" style="max-height:92vh">
+  <div class="mhnd"></div>
+  <div class="mh"><div class="mt2">요청 상세</div><button class="mcl" onclick="closeReq()">✕</button></div>
+  <div class="mb" id="req-detail"></div>
+</div></div>
+
+<!-- 요청 완료 처리 -->
+<div class="mo moc" id="m-reqdone"><div class="md">
+  <div class="mh"><div class="mt2">완료 처리</div><button class="mcl" onclick="cm('m-reqdone')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label class="fl">처리 내용 (선택)</label><textarea class="fta" id="rd-note" placeholder="예: 3층 복도 물걸레 청소 완료했습니다" maxlength="300"></textarea></div>
+    <div class="fg"><label class="fl">완료 사진 (선택, 최대 3장)</label><div class="pgrid" id="rd-photos"></div></div>
+    <button class="btn bs bfw" id="rd-submit" onclick="submitReqDone()" style="padding:14px;font-size:15px">✓ 완료로 처리</button>
+  </div>
+</div></div>
+<input type="file" id="rqfile" accept="image/*" multiple style="display:none" onchange="onReqPhoto(event)">
+
 <!-- 사진 뷰어 -->
 <div class="mo moc" id="m-photo" onclick="cm('m-photo')"><div style="max-width:92vw;max-height:92vh;display:flex;align-items:center;justify-content:center">
   <img id="photo-view" src="" style="max-width:92vw;max-height:88vh;border-radius:8px;object-fit:contain">
@@ -630,6 +735,7 @@ const C = {
   records:   () => db.collection('workRecords'),
   sessions:  () => db.collection('activeSessions'),
   partners:  () => db.collection('partners'),
+  requests:  () => db.collection('requests'),
 };
 
 // ══════════════════════════════════════
@@ -664,6 +770,8 @@ let liveUnsub=null; // firestore live listener
 // ══════════════════════════════════════
 window.onload = async () => {
   setSyncDot('off');
+  // 고객사 전용 링크(?c=사업장ID): 해당 사업장 정보만 불러오고 위치 권한은 요청하지 않음
+  if (new URLSearchParams(location.search).get('c')) { initClientEntry(); return; }
   try {
     // load admin PIN from Firestore
     const cfgDoc = await C.config().doc('settings').get();
@@ -789,6 +897,7 @@ function updPD(d) {
   for(let i=0;i<4;i++) { const e=document.getElementById('pd'+i); e.textContent=d[i]?'●':''; e.classList.toggle('on',!!d[i]); e.classList.remove('err'); }
 }
 function tryLogin() {
+  if(loginRole==='client') { clientTryLogin(); return; }
   if(loginRole==='admin') {
     // 1) 슈퍼 관리자 PIN 확인
     if(pinBuf===adminPin) { role='admin'; adminSiteId=null; partnerScope=null; enterApp(); return; }
@@ -814,6 +923,8 @@ function enterApp() {
   try {
     showScreen('s-app');
     applyRole();
+    if(role==='client') { initClient(); return; }
+    startReqLive();
     if(role==='admin') {
       initAdmin();
       // 협력사: 조회 + 직접 체크인/아웃 (기기별 세션)
@@ -840,6 +951,8 @@ function setupPartnerWorker() {
   };
 }
 function logout() {
+  stopReqLive(); stopClientStatus();
+  if(role==='client') { clientLogout(); return; }
   if(liveUnsub) { liveUnsub(); liveUnsub=null; }
   if(liveSessionsUnsub) { liveSessionsUnsub(); liveSessionsUnsub=null; }
   if(whTimer) { clearInterval(whTimer); whTimer=null; }
@@ -855,6 +968,7 @@ function logout() {
 }
 function applyRole() {
   const rb=document.getElementById('rbadge');
+  if(role==='client') { applyClientRole(); return; }
   if(role==='admin') {
     if(partnerScope) {
       // 협력사 (체크인 + 담당 현장 조회)
@@ -890,6 +1004,7 @@ function applyRole() {
     ['wh','wr'].forEach(n=>document.getElementById('bn-'+n).classList.remove('hid'));
     ['ah','ar','as','aw','aset'].forEach(n=>document.getElementById('bn-'+n).classList.add('hid'));
   }
+  applyReqTabs();
 }
 
 // ══════════════════════════════════════
@@ -906,6 +1021,10 @@ function goTab(t) {
   if(t==='ar') { setupRF(); renderRec(); }
   if(t==='wh'&&cWorker) renderWH();
   if(t==='wr') renderWorkerRec();
+  if(t==='rq') renderReqTab();
+  updReqBadge();
+  if(t==='cq') renderClientReq();
+  if(t==='cs') startClientStatus(); else stopClientStatus();
   if(t==='as') renderSites();
   if(t==='aw') renderWorkers();
   if(t==='aset') {
@@ -1161,7 +1280,7 @@ async function doCheckIn(pickedSiteId=null) {
   sess={
     id:'S'+Date.now(), wId:cWorker.id, wName:cWorker.name,
     siteId:s.id, siteName:s.name, duty:dutyName,
-    checkIn:new Date().toISOString(), checkInLat:lat, checkInLng:lng,
+    checkIn:new Date().toISOString(), day:ld(), checkInLat:lat, checkInLng:lng,
     checkOut:null, checkOutLat:null, checkOutLng:null,
     gpsStatus: hasGPS ? (outOfRange ? 'out' : 'ok') : 'none',
     checkInDist: checkInDist,
@@ -1301,13 +1420,13 @@ async function renderWorkerRec() {
   el.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">불러오는 중...</div>';
   try {
     const d7=new Date(); d7.setDate(d7.getDate()-7);
-    const from=d7.toISOString().slice(0,10);
+    const from=ld(d7);
     // 인덱스 불필요: 단일 필드 쿼리 → JS에서 날짜 필터
     const snap = cWorker.isPartner
       ? await C.records().where('partnerId','==',cWorker.partnerId).get()
       : await C.records().where('wId','==',cWorker.id).get();
     let recs=snap.docs.map(d=>({id:d.id,...d.data()}));
-    recs=recs.filter(r=>r.checkIn&&r.checkIn.slice(0,10)>=from);
+    recs=recs.filter(r=>r.checkIn&&ld(r.checkIn)>=from);
     recs.sort((a,b)=>(b.checkIn||'').localeCompare(a.checkIn||''));
     if(!recs.length) { el.innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">최근 7일간 기록 없음</div>'; return; }
     // 총 근무시간 계산
@@ -1320,7 +1439,7 @@ async function renderWorkerRec() {
         <div style="font-size:18px;font-weight:700;color:var(--Y)">${totalHrs.toFixed(1)}h</div><div style="font-size:11px;color:var(--muted)">총 근무</div>
       </div>
     </div>`+recs.map(r=>{
-      const date=r.checkIn.slice(0,10);
+      const date=ld(r.checkIn);
       const day=['일','월','화','수','목','금','토'][new Date(r.checkIn).getDay()];
       const gpsTag=r.gpsStatus==='out'?' · <span style="color:var(--ng)">현장 밖</span>':r.gpsStatus==='none'?' · <span style="color:var(--warn)">GPS 미확인</span>':'';
       return`<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r3);padding:10px 12px;margin-bottom:6px">
@@ -1347,8 +1466,8 @@ function setPtab(t) {
   document.getElementById('pg-a').style.display=t==='a'?'grid':'none';
 }
 function addPhoto(t) { pTab=t; document.getElementById('pfile').click(); }
-function compressImg(file, maxW=800, quality=0.7) {
-  return new Promise((res)=>{
+function compressImg(file, maxW=800, quality=0.7, noLoc=false) {
+  return new Promise((res,rej)=>{
     const img=new Image();
     img.onload=()=>{
       const c=document.createElement('canvas');
@@ -1361,7 +1480,7 @@ function compressImg(file, maxW=800, quality=0.7) {
       const now=new Date();
       const ts=`${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
       const info=sess?`${sess.siteName||''} · ${sess.wName||''}`:'';
-      const loc=lastGPS?`GPS ${lastGPS.lat.toFixed(4)}, ${lastGPS.lng.toFixed(4)}`:'';
+      const loc=(lastGPS&&!noLoc)?`GPS ${lastGPS.lat.toFixed(4)}, ${lastGPS.lng.toFixed(4)}`:'';
       const lines=[ts, info, loc].filter(l=>l);
       const fontSize=Math.max(12, Math.round(w*0.022));
       ctx.font=`${fontSize}px sans-serif`;
@@ -1379,6 +1498,7 @@ function compressImg(file, maxW=800, quality=0.7) {
       });
       c.toBlob(b=>res(b),'image/jpeg',quality);
     };
+    img.onerror=()=>rej(new Error('image load failed'));
     img.src=URL.createObjectURL(file);
   });
 }
@@ -1447,7 +1567,7 @@ function startLiveAH() {
   if(liveUnsub) { liveUnsub(); liveUnsub=null; }
   if(liveSessionsUnsub) { liveSessionsUnsub(); liveSessionsUnsub=null; }
   // 오늘 기록만 구독 (전체 구독 시 데이터 증가에 따라 성능·비용 문제)
-  const todayStr=new Date().toISOString().slice(0,10);
+  const todayStr=dayStartISO(ld());
   liveUnsub = C.records().where('checkIn','>=',todayStr)
     .onSnapshot(snap=>{
       cachedRecords = snap.docs.map(d=>({id:d.id,...d.data()}));
@@ -1599,8 +1719,8 @@ function setupRF() {
       +wlist.map(w=>`<option value="${w.id}"${w.id===curW?' selected':''}>${w.name}</option>`).join('');
   }
   if(!document.getElementById('rf-from').value) {
-    document.getElementById('rf-from').value=new Date().toISOString().slice(0,10);
-    document.getElementById('rf-to').value=new Date().toISOString().slice(0,10);
+    document.getElementById('rf-from').value=ld();
+    document.getElementById('rf-to').value=ld();
   }
 }
 async function renderRec() {
@@ -1613,10 +1733,10 @@ async function renderRec() {
   el.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">불러오는 중...</div>';
   try {
     let q=C.records().orderBy('checkIn','desc');
-    if(from) q=q.where('checkIn','>=',from);
+    if(from) q=q.where('checkIn','>=',dayStartISO(from));
     const snap=await q.get();
     let recs=snap.docs.map(d=>({id:d.id,...d.data()}));
-    if(to) recs=recs.filter(r=>r.checkIn&&r.checkIn.slice(0,10)<=to);
+    if(to) recs=recs.filter(r=>r.checkIn&&ld(r.checkIn)<=to);
     recs=recs.filter(r=>inAdminScope(r.siteId));
     if(sf) recs=recs.filter(r=>r.siteId===sf);
     if(wfv) {
@@ -1642,7 +1762,7 @@ async function renderRec() {
       const pct=total?done/total*100:0, fc=pct===100?'pok':pct>0?'pwa':'png2';
       const pc=(r.photosB?.length||0)+(r.photosA?.length||0);
       return`<div class="ai2" onclick="openRec('${r.id}')">
-        <div class="ah2"><div class="an">${r.wName}</div><div style="font-family:var(--mono);font-size:11px;color:var(--muted)">${r.checkIn?.slice(0,10)}</div></div>
+        <div class="ah2"><div class="an">${r.wName}</div><div style="font-family:var(--mono);font-size:11px;color:var(--muted)">${r.checkIn?ld(r.checkIn):''}</div></div>
         <div style="margin-bottom:5px"><span style="font-size:11px;color:var(--muted)">${r.siteName}${r.duty?' · '+r.duty:''}</span>
           ${pc?`<span class="tag tbl" style="margin-left:6px">📷 ${pc}</span>`:''}
           ${r.memo?'<span class="tag tac" style="margin-left:4px">메모</span>':''}</div>
@@ -1736,6 +1856,10 @@ function openSite(id=null) {
   document.getElementById('s-lng').value=s?.lng||'';
   document.getElementById('s-apin').value=s?.adminPin||'';
   document.getElementById('s-eid').value=id||'';
+  document.getElementById('s-mgr').value=s?.mgrName||'';
+  document.getElementById('s-mgrtel').value=s?.mgrPhone||'';
+  document.getElementById('s-clients').innerHTML='';
+  (s?.clientUsers||[]).forEach(u=>addClientField(u.name,u.pin));
   // 직무 필드 초기화
   document.getElementById('s-duties').innerHTML='';
   const duties=s?getSiteDuties(s):[];
@@ -1765,8 +1889,22 @@ async function saveSite() {
     const dtasks=f.querySelector('.duty-tasks').value.trim();
     if(dname||dtasks) duties.push({name:dname||'기본',tasks:dtasks});
   });
+  // 고객사 접속 계정 수집
+  const clientUsers=[];
+  for(const f of document.querySelectorAll('.client-field')) {
+    const cn=f.querySelector('.client-name').value.trim();
+    const cp=f.querySelector('.client-pin').value.trim();
+    if(!cn&&!cp) continue;
+    if(!cn) { toast('고객사 계정 이름을 입력하세요','ng'); return; }
+    if(!/^\d{4}$/.test(cp)) { toast(`${cn} 계정 PIN은 숫자 4자리여야 합니다`,'ng'); return; }
+    if(clientUsers.some(u=>u.pin===cp)) { toast('고객사 계정끼리 PIN이 겹칩니다','ng'); return; }
+    clientUsers.push({name:cn,pin:cp});
+  }
   const data={
     name,
+    mgrName:document.getElementById('s-mgr').value.trim(),
+    mgrPhone:document.getElementById('s-mgrtel').value.trim(),
+    clientUsers,
     address:document.getElementById('s-addr').value.trim(),
     rad:document.getElementById('s-rad').value,
     lat:document.getElementById('s-lat').value,
@@ -1781,7 +1919,7 @@ async function saveSite() {
     else await C.sites().add({...data,createdAt:new Date().toISOString()});
     const snap=await C.sites().orderBy('name').get();
     cachedSites=snap.docs.map(d=>({id:d.id,...d.data()}));
-    cm('m-site'); renderSites(); setupASel(); toast(eid?'수정됨':'사업장 추가됨','ok');
+    cm('m-site'); renderSites(); setupASel(); applyReqTabs(); startReqLive(); toast(eid?'수정됨':'사업장 추가됨','ok');
   } catch(e) { toast('저장 실패: '+e.message,'ng'); }
 }
 function renderSites() {
@@ -1802,6 +1940,7 @@ function renderSites() {
         return`<div style="margin-bottom:5px"><span class="tag tbl">${d.name}</span><span style="font-size:11px;color:var(--muted)">${tc.length}개 업무</span></div>`;
       }).join(''):''}
       ${s.adminPin?`<button class="btn bi bsm bfw" style="margin-top:5px" onclick="shareSiteAdminLink('${s.name}','${s.adminPin}')">📩 관리자 링크 공유</button>`:''}
+      ${(s.clientUsers||[]).map((u,i)=>`<button class="btn bo bsm bfw" style="margin-top:5px" onclick="shareClientLink('${s.id}',${i})">🏥 고객사 링크 보내기 — ${esc(u.name)}</button>`).join('')}
     </div>`;
   }).join('');
 }
@@ -2050,8 +2189,8 @@ async function exportCSV() {
     const to=document.getElementById('csv-to')?.value;
     const snap=await C.records().orderBy('checkIn','desc').get();
     let recs=snap.docs.map(d=>({id:d.id,...d.data()}));
-    if(from) recs=recs.filter(r=>r.checkIn&&r.checkIn.slice(0,10)>=from);
-    if(to) recs=recs.filter(r=>r.checkIn&&r.checkIn.slice(0,10)<=to);
+    if(from) recs=recs.filter(r=>r.checkIn&&ld(r.checkIn)>=from);
+    if(to) recs=recs.filter(r=>r.checkIn&&ld(r.checkIn)<=to);
     if(!recs.length) { toast('내보낼 기록 없음','wa'); return; }
     const hd=['날짜','근로자','사업장','직무','출근','퇴근','근무시간','GPS상태','업무완료','총업무','사진수','메모'];
     const esc=v=>`"${String(v||'').replace(/"/g,'""')}"`;
@@ -2059,10 +2198,10 @@ async function exportCSV() {
       const done=Object.values(r.tasks||{}).filter(v=>v).length, total=Object.keys(r.tasks||{}).length;
       const pc=(r.photosB?.length||0)+(r.photosA?.length||0);
       const gps=r.gpsStatus==='out'?'현장 밖':r.gpsStatus==='none'?'GPS 미확인':'정상';
-      return[r.checkIn?.slice(0,10),r.wName,r.siteName,r.duty||'',fmtT(r.checkIn),r.checkOut?fmtT(r.checkOut):'미퇴근',r.checkOut?elapsedB(r.checkIn,r.checkOut):'-',gps,done,total,pc,esc(r.memo)];
+      return[r.checkIn?ld(r.checkIn):'',r.wName,r.siteName,r.duty||'',fmtT(r.checkIn),r.checkOut?fmtT(r.checkOut):'미퇴근',r.checkOut?elapsedB(r.checkIn,r.checkOut):'-',gps,done,total,pc,esc(r.memo)];
     });
     const csv='\uFEFF'+[hd,...rows].map(r=>r.join(',')).join('\n');
-    const label=from&&to?`${from}~${to}`:new Date().toISOString().slice(0,10);
+    const label=from&&to?`${from}~${to}`:ld();
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})); a.download=`근무기록_${label}.csv`; a.click();
     toast(`CSV 내보내기 완료 (${recs.length}건)`,'ok');
   } catch(e) { toast('내보내기 실패','ng'); }
@@ -2079,7 +2218,7 @@ async function genMonthlyReport() {
     const from=`${year}-${String(month).padStart(2,'0')}-01`;
     const last=new Date(year,month,0).getDate();
     const to=`${year}-${String(month).padStart(2,'0')}-${last}`;
-    const snap=await C.records().where('checkIn','>=',from).where('checkIn','<=',to+'T23:59:59').orderBy('checkIn').get();
+    const snap=await C.records().where('checkIn','>=',dayStartISO(from)).where('checkIn','<=',dayEndISO(to)).orderBy('checkIn').get();
     let recs=snap.docs.map(d=>({id:d.id,...d.data()}));
     if(siteId) recs=recs.filter(r=>r.siteId===siteId);
     if(!recs.length) { el.innerHTML='<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px">해당 월 기록 없음</div>'; return; }
@@ -2088,13 +2227,13 @@ async function genMonthlyReport() {
     recs.forEach(r=>{
       if(!workers[r.wName]) workers[r.wName]={days:new Set(),hours:0,outCount:0,noneCount:0,site:r.siteName,duty:r.duty||''};
       const w=workers[r.wName];
-      w.days.add(r.checkIn.slice(0,10));
+      w.days.add(ld(r.checkIn));
       if(r.checkOut) w.hours+=(new Date(r.checkOut)-new Date(r.checkIn))/3600000;
       if(r.gpsStatus==='out') w.outCount++;
       if(r.gpsStatus==='none') w.noneCount++;
     });
     // 전체 요약
-    const totalDays=new Set(recs.map(r=>r.checkIn.slice(0,10))).size;
+    const totalDays=new Set(recs.map(r=>ld(r.checkIn))).size;
     const totalHrs=recs.filter(r=>r.checkOut).reduce((a,r)=>a+(new Date(r.checkOut)-new Date(r.checkIn))/3600000,0);
     const outTotal=recs.filter(r=>r.gpsStatus==='out').length;
     const siteName=siteId?cachedSites.find(s=>s.id===siteId)?.name:'전체 사업장';
@@ -2139,12 +2278,12 @@ async function renderCalendar() {
   try {
     const from=`${year}-${String(month+1).padStart(2,'0')}-01`;
     const to=`${year}-${String(month+1).padStart(2,'0')}-${lastDate}`;
-    const snap=await C.records().where('checkIn','>=',from).where('checkIn','<=',to+'T23:59:59').orderBy('checkIn').get();
+    const snap=await C.records().where('checkIn','>=',dayStartISO(from)).where('checkIn','<=',dayEndISO(to)).orderBy('checkIn').get();
     let recs=snap.docs.map(d=>({id:d.id,...d.data()}));
     if(sf) recs=recs.filter(r=>r.siteId===sf);
     const byDate={};
     recs.forEach(r=>{
-      const day=parseInt(r.checkIn.slice(8,10));
+      const day=new Date(r.checkIn).getDate();
       if(!byDate[day]) byDate[day]=[];
       byDate[day].push(r);
     });
@@ -2171,8 +2310,443 @@ async function renderCalendar() {
 }
 
 // ══════════════════════════════════════
+// 고객사 전용 입구 · 고객 요청
+// ══════════════════════════════════════
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RQ_ST={new:{t:'접수',c:'twa'},ack:{t:'처리 중',c:'tbl'},done:{t:'완료',c:'tok'}};
+let clientEntryId=null, clientSite=null, clientUser=null;
+let cachedReqs=[], reqUnsub=null, reqSeen=null, openReqId=null, reqBusy=false;
+let csUnsubs=[], csSess=[], csRecs=[];
+let reqDraft={id:null,cat:'',photos:[]}, doneDraft={id:null,photos:[]}, rqPhotoTarget='new';
+
+function withTimeout(p,ms=10000){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);}
+
+// ── 고객사 로그인 ──
+async function initClientEntry() {
+  clientEntryId=new URLSearchParams(location.search).get('c');
+  let site=null, failed=false;
+  try {
+    const d=await C.sites().doc(clientEntryId).get();
+    if(d.exists) site={id:d.id,...d.data()};
+    setSyncDot('on');
+  } catch(e) { failed=true; setSyncDot('err'); console.warn('client init err',e); }
+  cachedSites=site?[site]:[];
+  showScreen('s-login');
+  showClientLogin(site,failed);
+  if(!site) return;
+  // 이 기기에서 로그인한 적 있으면 PIN 없이 진입 (계정이 삭제·변경됐으면 다시 PIN 입력)
+  try {
+    const saved=JSON.parse(localStorage.getItem('clientLogin')||'null');
+    if(saved&&saved.siteId===site.id) {
+      const u=(site.clientUsers||[]).find(x=>x.name===saved.name&&x.pin===saved.pin);
+      if(u) { clientSite=site; clientUser={name:u.name}; role='client'; enterApp(); }
+      else localStorage.removeItem('clientLogin');
+    }
+  } catch(e) {}
+}
+function showClientLogin(site,failed) {
+  loginRole='client'; pinBuf=''; updPD([]);
+  document.querySelector('.rtabs').style.display='none';
+  document.getElementById('wsec').style.display='none';
+  document.querySelector('.lhint').style.display='none';
+  document.querySelector('.b-name').textContent=site?site.name:'브릭IFM';
+  document.querySelector('.b-sub').textContent=site?'BRICK IFM 시설관리 · 요청 및 처리 현황':'';
+  if(site) document.title=site.name+' · BRICK IFM';
+  const ok=!!(site&&(site.clientUsers||[]).length);
+  document.getElementById('plbl').textContent=ok?'접속 PIN 4자리를 입력하세요':(failed?'연결에 실패했습니다. 새로고침 해주세요.':'사용할 수 없는 주소입니다. 담당 매니저에게 문의해주세요.');
+  document.querySelector('.prow').style.display=ok?'':'none';
+  document.querySelector('.kp').style.display=ok?'':'none';
+}
+function clientTryLogin() {
+  const site=cachedSites.find(s=>s.id===clientEntryId);
+  const u=site&&(site.clientUsers||[]).find(x=>x.pin===pinBuf);
+  if(!u) { loginErr(); return; }
+  clientSite=site; clientUser={name:u.name}; role='client';
+  localStorage.setItem('clientLogin',JSON.stringify({siteId:site.id,name:u.name,pin:u.pin}));
+  enterApp();
+}
+function clientLogout() {
+  localStorage.removeItem('clientLogin');
+  role=null; clientSite=null; clientUser=null; cachedReqs=[]; reqSeen=null; openReqId=null;
+  showScreen('s-login');
+  showClientLogin(cachedSites.find(s=>s.id===clientEntryId),false);
+}
+function applyClientRole() {
+  const rb=document.getElementById('rbadge');
+  rb.textContent='🏥 '+clientUser.name; rb.className='rb rbw';
+  document.getElementById('hdr-t').textContent=clientSite.name;
+  document.querySelectorAll('.nb').forEach(b=>b.classList.add('hid'));
+  ['cq','cs'].forEach(n=>document.getElementById('bn-'+n).classList.remove('hid'));
+}
+function initClient() { startReqLive(); goTab('cq'); }
+// PC에서 키보드로 PIN 입력
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('s-login').classList.contains('on')) return;
+  if(/^\d$/.test(e.key)) pk(e.key); else if(e.key==='Backspace') pdel();
+});
+
+// ── 범위 · 탭 표시 ──
+// 고객사 계정이 등록된 사업장에서만 「요청」 기능이 켜짐 (그 외 사업장은 화면 변화 없음)
+function reqSitesInScope() {
+  const on=cachedSites.filter(s=>(s.clientUsers||[]).length);
+  if(role==='worker') { const ids=getWorkerSites(cWorker); return on.filter(s=>ids.includes(s.id)); }
+  if(role==='admin') return on.filter(s=>inAdminScope(s.id));
+  return [];
+}
+function reqTabEnabled() {
+  if(role==='admin'&&!adminSiteId&&!partnerScope) return true; // 본사 관리자는 항상 표시
+  return reqSitesInScope().length>0;
+}
+function applyReqTabs() {
+  if(role!=='admin'&&role!=='worker') return;
+  ['cq','cs'].forEach(n=>document.getElementById('bn-'+n).classList.add('hid'));
+  document.getElementById('bn-rq').classList.toggle('hid',!reqTabEnabled());
+}
+function reqInScope(r) {
+  if(role==='client') return !!clientSite&&r.siteId===clientSite.id;
+  if(role==='worker') return getWorkerSites(cWorker).includes(r.siteId);
+  if(role==='admin') return inAdminScope(r.siteId);
+  return false;
+}
+function staffName() {
+  if(role==='worker') return cWorker.name;
+  if(partnerScope) return partnerScope.name;
+  if(adminSiteId) return '현장 관리자';
+  return '브릭IFM 매니저';
+}
+function getReqCats(site) {
+  const names=site?getSiteDuties(site).map(d=>d.name).filter(n=>n&&n!=='기본'):[];
+  return [...new Set([...(names.length?names:['미화']),'기타'])];
+}
+
+// ── 실시간 구독 ──
+function stopReqLive() { if(reqUnsub) { reqUnsub(); reqUnsub=null; } }
+function startReqLive() {
+  stopReqLive(); reqSeen=null;
+  if(role!=='client'&&!reqTabEnabled()) { cachedReqs=[]; updReqBadge(); return; }
+  // 고객사: 자기 사업장 건만 / 직원: 최근 60일 건 중 담당 범위
+  const q=role==='client'
+    ? C.requests().where('siteId','==',clientSite.id)
+    : C.requests().where('createdAt','>=',new Date(Date.now()-60*86400000).toISOString());
+  reqUnsub=q.onSnapshot(snap=>{
+    const list=snap.docs.map(d=>({id:d.id,...d.data()})).filter(reqInScope);
+    list.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+    if(reqSeen) notifyReqChanges(list);
+    reqSeen=new Map(list.map(r=>[r.id,r.status]));
+    cachedReqs=list;
+    updReqBadge();
+    if(document.getElementById('tp-rq').classList.contains('on')) renderReqTab();
+    if(document.getElementById('tp-cq').classList.contains('on')) renderClientReq();
+    if(openReqId&&document.getElementById('m-req').classList.contains('on')) renderReqDetail();
+  }, err=>console.warn('req live err',err));
+}
+function notifyReqChanges(list) {
+  if(role==='client') {
+    const ch=list.find(r=>reqSeen.has(r.id)&&reqSeen.get(r.id)!==r.status);
+    if(ch) toast(ch.status==='done'?'요청 처리가 완료되었습니다':'담당자가 요청을 확인했습니다','ok');
+  } else {
+    const fresh=list.filter(r=>!reqSeen.has(r.id)&&r.status==='new');
+    if(fresh.length) {
+      const r=fresh[0];
+      toast(`${r.urgent?'🚨 긴급 요청':'🔔 새 요청'} — ${[r.siteName,r.zone].filter(x=>x).join(' ')}`, r.urgent?'ng':'wa', 6000);
+      try { if(navigator.vibrate) navigator.vibrate([200,100,200]); } catch(e) {}
+    }
+  }
+}
+function updReqBadge() {
+  const b=document.getElementById('rq-badge');
+  const n=role==='client'?0:cachedReqs.filter(r=>r.status==='new').length;
+  b.textContent=n>9?'9+':String(n);
+  b.classList.toggle('on',n>0);
+  const al=document.getElementById('rq-alert'), onRq=document.getElementById('tp-rq').classList.contains('on');
+  if(n>0&&!onRq) al.innerHTML=`<div>🔔 확인하지 않은 요청 ${n}건</div><span>눌러서 보기 ›</span>`;
+  al.classList.toggle('on',n>0&&!onRq);
+}
+
+// ── 목록 ──
+function reqCard(r,o) {
+  const st=RQ_ST[r.status]||RQ_ST.new;
+  const nPh=(r.photos||[]).length+(r.donePhotos||[]).length;
+  const where=o.showSite?[r.siteName,r.zone].filter(x=>x).join(' · '):(r.zone||'');
+  let h=`<div class="rq${r.urgent&&r.status!=='done'?' urg':''}" onclick="openReq('${r.id}')">
+    <div class="rq-top"><span class="tag ${st.c}">${st.t}</span>${r.urgent?'<span class="tag tng">긴급</span>':''}${r.cat?`<span class="tag tac">${esc(r.cat)}</span>`:''}<span class="rq-zone">${esc(where)}</span></div>
+    <div class="rq-body">${esc(r.text)}</div>
+    <div class="rq-meta">${fmtDT(r.createdAt)} · ${esc(r.createdBy||'')}${nPh?` · 📷 ${nPh}`:''}${r.status==='ack'&&r.ackBy?` · 담당 ${esc(r.ackBy)}`:''}${r.status==='done'?` · 완료 ${fmtDT(r.doneAt)}`:''}</div>`;
+  if(o.staff&&r.status!=='done') h+=`<div class="rq-acts">${r.status==='new'?`<button class="btn bo" onclick="event.stopPropagation();ackReq('${r.id}')">확인했습니다</button>`:''}<button class="btn bs" onclick="event.stopPropagation();openReqDone('${r.id}')">완료 처리</button></div>`;
+  return h+'</div>';
+}
+function renderReqTab() {
+  const el=document.getElementById('rq-list'), sel=document.getElementById('rq-site');
+  const used=new Set(cachedReqs.map(r=>r.siteId));
+  const mine=role==='worker'?getWorkerSites(cWorker).map(id=>cachedSites.find(s=>s.id===id)).filter(s=>s):adminScopeSites();
+  const sites=mine.filter(s=>(s.clientUsers||[]).length||used.has(s.id));
+  const cur=sel.value;
+  if(sites.length>1) {
+    sel.style.display='';
+    sel.innerHTML='<option value="">전체 사업장</option>'+sites.map(s=>`<option value="${s.id}"${s.id===cur?' selected':''}>${esc(s.name)}</option>`).join('');
+  } else { sel.style.display='none'; sel.innerHTML=''; }
+  document.getElementById('rq-add').style.display=role==='admin'?'':'none';
+  const f=sel.value;
+  const list=cachedReqs.filter(r=>!f||r.siteId===f);
+  const o={staff:true,showSite:sites.length>1&&!f};
+  const sec=(t,arr)=>arr.length?`<div class="rq-sec">${t} ${arr.length}</div>`+arr.map(r=>reqCard(r,o)).join(''):'';
+  const nw=list.filter(r=>r.status==='new'), ak=list.filter(r=>r.status==='ack'), dn=list.filter(r=>r.status==='done');
+  if(!list.length) { el.innerHTML='<div class="empty"><div class="empty-icon">🔔</div><div class="empty-text">접수된 요청이 없습니다</div></div>'; return; }
+  el.innerHTML=sec('새로 접수',nw)+sec('처리 중',ak)+(dn.length?`<div class="rq-sec">완료 (최근)</div>`+dn.slice(0,20).map(r=>reqCard(r,o)).join(''):'');
+}
+function renderClientReq() {
+  const el=document.getElementById('cq-list');
+  const open=cachedReqs.filter(r=>r.status!=='done'), done=cachedReqs.filter(r=>r.status==='done').slice(0,30);
+  const o={staff:false,showSite:false};
+  el.innerHTML=(open.length?`<div class="rq-sec">진행 중 ${open.length}</div>`+open.map(r=>reqCard(r,o)).join('')
+      :'<div class="empty" style="padding:22px 14px"><div class="empty-text">진행 중인 요청이 없습니다<br>필요한 사항은 위 버튼으로 등록해주세요</div></div>')
+    +(done.length?`<div class="rq-sec">처리 완료</div>`+done.map(r=>reqCard(r,o)).join(''):'');
+  const s=clientSite, m=document.getElementById('cq-mgr');
+  m.innerHTML=(s&&(s.mgrName||s.mgrPhone))?`<div class="card" style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div><div style="font-size:11px;color:var(--muted);margin-bottom:2px">담당 매니저</div><div style="font-size:14px;font-weight:700">${esc(s.mgrName||'브릭IFM')}</div></div>
+      ${s.mgrPhone?`<a class="btn bo bsm" href="tel:${esc(s.mgrPhone.replace(/[^0-9+]/g,''))}" style="text-decoration:none">📞 ${esc(s.mgrPhone)}</a>`:''}
+    </div>`:'';
+}
+
+// ── 새 요청 ──
+function reqNewSite() { return role==='client'?clientSite:cachedSites.find(s=>s.id===document.getElementById('rn-site').value); }
+function openReqNew() {
+  reqDraft={id:null,cat:'',photos:[]};
+  const sw=document.getElementById('rn-site-wrap'), bw=document.getElementById('rn-by-wrap');
+  if(role==='client') { sw.style.display='none'; bw.style.display='none'; }
+  else {
+    // 고객사 계정이 있는 사업장을 위로
+    const sites=[...adminScopeSites()].sort((a,b)=>((b.clientUsers||[]).length?1:0)-((a.clientUsers||[]).length?1:0));
+    if(!sites.length) { toast('등록된 사업장이 없습니다','wa'); return; }
+    const pre=document.getElementById('rq-site').value;
+    document.getElementById('rn-site').innerHTML=sites.map(s=>`<option value="${s.id}"${s.id===pre?' selected':''}>${esc(s.name)}</option>`).join('');
+    sw.style.display=sites.length>1?'':'none'; bw.style.display='';
+    document.getElementById('rn-by').value='';
+  }
+  document.getElementById('rn-zone').value='';
+  document.getElementById('rn-text').value='';
+  document.getElementById('rn-urg').checked=false;
+  renderReqCats(); renderDraftPhotos('new'); om('m-reqnew');
+}
+function renderReqCats() {
+  const cats=getReqCats(reqNewSite());
+  if(!cats.includes(reqDraft.cat)) reqDraft.cat=cats[0];
+  document.getElementById('rn-cat').innerHTML=cats.map(c=>`<button type="button" class="chip${c===reqDraft.cat?' on':''}" data-cat="${esc(c)}" onclick="pickReqCat(this.dataset.cat)">${esc(c)}</button>`).join('');
+}
+function pickReqCat(c) { reqDraft.cat=c; renderReqCats(); }
+async function submitReq() {
+  if(reqBusy) return;
+  const text=document.getElementById('rn-text').value.trim();
+  if(!text) { toast('요청 내용을 입력해주세요','wa'); return; }
+  const site=reqNewSite();
+  if(!site) { toast('사업장을 선택해주세요','wa'); return; }
+  const isClient=role==='client';
+  // 같은 요청을 다시 눌러도 중복 등록되지 않도록 문서 ID를 먼저 확정
+  if(!reqDraft.id) reqDraft.id=C.requests().doc().id;
+  const data={
+    siteId:site.id, siteName:site.name, cat:reqDraft.cat||'',
+    zone:document.getElementById('rn-zone').value.trim(), text,
+    urgent:document.getElementById('rn-urg').checked, photos:[...reqDraft.photos],
+    status:'new', createdAt:new Date().toISOString(),
+    createdBy:isClient?clientUser.name:(document.getElementById('rn-by').value.trim()||staffName()),
+    source:isClient?'client':'staff', regBy:isClient?'':staffName()
+  };
+  const btn=document.getElementById('rn-submit');
+  reqBusy=true; btn.disabled=true;
+  try {
+    if(reqSeen) reqSeen.set(reqDraft.id,'new');
+    await withTimeout(C.requests().doc(reqDraft.id).set(data));
+    reqDraft={id:null,cat:'',photos:[]};
+    cm('m-reqnew'); toast('요청이 접수되었습니다','ok');
+    if(!reqUnsub) startReqLive();
+  } catch(e) {
+    console.warn('req submit err',e);
+    toast('전송되지 않았습니다 — 통신 상태 확인 후 다시 눌러주세요','ng');
+  } finally { reqBusy=false; btn.disabled=false; }
+}
+
+// ── 사진 (새 요청 · 완료 처리 공용) ──
+function draftOf(t) { return t==='new'?reqDraft:doneDraft; }
+function renderDraftPhotos(t) {
+  const el=document.getElementById(t==='new'?'rn-photos':'rd-photos'), ph=draftOf(t).photos;
+  el.innerHTML=ph.map((u,i)=>`<div class="pslot" data-src="${esc(u)}" onclick="viewPhoto(this.dataset.src)"><img src="${esc(u)}"><button class="pdel" onclick="event.stopPropagation();rmReqPhoto('${t}',${i})">✕</button></div>`).join('')
+    +(ph.length<3?`<div class="padd" onclick="addReqPhoto('${t}')"><div style="font-size:20px">📷</div><span>추가</span></div>`:'');
+}
+function addReqPhoto(t) { rqPhotoTarget=t; document.getElementById('rqfile').click(); }
+async function onReqPhoto(e) {
+  const t=rqPhotoTarget, d=draftOf(t);
+  for(const f of Array.from(e.target.files)) {
+    if(d.photos.length>=3) { toast('최대 3장까지 가능합니다','wa'); break; }
+    toast('사진 업로드 중...','wa');
+    let ok=false;
+    for(let a=1;a<=2&&!ok;a++) {
+      try {
+        const blob=await compressImg(f,800,0.7,true);
+        const ref=storage.ref(`requests/${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`);
+        await ref.put(blob);
+        d.photos.push(await ref.getDownloadURL());
+        ok=true;
+      } catch(err) {
+        console.warn('req photo attempt '+a,err);
+        if(a===1) await new Promise(r=>setTimeout(r,1500));
+      }
+    }
+    renderDraftPhotos(t);
+    toast(ok?'사진이 추가되었습니다':'사진 업로드 실패 — 통신 상태 확인 후 다시 시도해주세요',ok?'ok':'ng');
+  }
+  e.target.value='';
+}
+function rmReqPhoto(t,i) {
+  const url=draftOf(t).photos.splice(i,1)[0];
+  renderDraftPhotos(t);
+  if(url&&url.includes('firebasestorage')) { try { storage.refFromURL(url).delete().catch(()=>{}); } catch(e) {} }
+}
+
+// ── 상세 · 처리 ──
+function openReq(id) { openReqId=id; renderReqDetail(); om('m-req'); }
+function closeReq() { openReqId=null; cm('m-req'); }
+function renderReqDetail() {
+  const r=cachedReqs.find(x=>x.id===openReqId);
+  if(!r) { closeReq(); return; }
+  const st=RQ_ST[r.status]||RQ_ST.new, staff=role!=='client';
+  const ph=a=>(a&&a.length)?`<div class="pgrid" style="margin-top:9px">${a.map(u=>`<div class="pslot" data-src="${esc(u)}" onclick="viewPhoto(this.dataset.src)"><img src="${esc(u)}"></div>`).join('')}</div>`:'';
+  const where=(staff?[r.siteName,r.zone]:[r.zone]).filter(x=>x).join(' · ');
+  let h=`<div class="rq-top"><span class="tag ${st.c}">${st.t}</span>${r.urgent?'<span class="tag tng">긴급</span>':''}${r.cat?`<span class="tag tac">${esc(r.cat)}</span>`:''}</div>
+    ${where?`<div style="font-size:13px;font-weight:700;margin-bottom:8px">${esc(where)}</div>`:''}
+    <div class="req-full">${esc(r.text)}</div>${ph(r.photos)}
+    <div class="divider"></div>
+    <div class="tl-row"><div class="tl-dot on"></div><div><div class="tl-t">접수</div><div class="tl-s">${fmtDT(r.createdAt)} · ${esc(r.createdBy||'')}${r.source==='staff'&&r.regBy&&r.regBy!==r.createdBy?` (등록 ${esc(r.regBy)})`:''}</div></div></div>
+    <div class="tl-row"><div class="tl-dot${r.ackAt?' on':''}"></div><div><div class="tl-t">담당자 확인</div><div class="tl-s">${r.ackAt?`${fmtDT(r.ackAt)} · ${esc(r.ackBy||'')}`:'확인 대기 중'}</div></div></div>
+    <div class="tl-row"><div class="tl-dot${r.status==='done'?' on':''}"></div><div style="flex:1;min-width:0"><div class="tl-t">처리 완료</div><div class="tl-s">${r.status==='done'?`${fmtDT(r.doneAt)} · ${esc(r.doneBy||'')}`:'처리 전'}</div>${r.status==='done'&&r.doneNote?`<div class="req-full" style="margin-top:7px">${esc(r.doneNote)}</div>`:''}${r.status==='done'?ph(r.donePhotos):''}</div></div>`;
+  const acts=[];
+  if(staff&&r.status==='new') acts.push(`<button class="btn bo bfw" onclick="ackReq('${r.id}')">확인했습니다</button>`);
+  if(staff&&r.status!=='done') acts.push(`<button class="btn bs bfw" onclick="openReqDone('${r.id}')">완료 처리</button>`);
+  if(!staff&&r.status==='new') acts.push(`<button class="btn bo bfw" onclick="cancelReq('${r.id}')">요청 취소</button>`);
+  if(role==='admin'&&!adminSiteId&&!partnerScope) acts.push(`<button class="btn bd bsm" onclick="delReq('${r.id}')" style="flex-shrink:0">삭제</button>`);
+  if(acts.length) h+=`<div style="display:flex;gap:7px;margin-top:14px">${acts.join('')}</div>`;
+  document.getElementById('req-detail').innerHTML=h;
+}
+async function ackReq(id) {
+  const r=cachedReqs.find(x=>x.id===id);
+  if(!r||r.status!=='new') return;
+  try {
+    await withTimeout(C.requests().doc(id).update({status:'ack',ackAt:new Date().toISOString(),ackBy:staffName()}));
+    toast('확인했습니다 — 고객 화면에 「처리 중」으로 표시됩니다','ok');
+  } catch(e) { console.warn(e); toast('처리되지 않았습니다 — 통신 상태를 확인해주세요','ng'); }
+}
+function openReqDone(id) {
+  const r=cachedReqs.find(x=>x.id===id);
+  if(!r||r.status==='done') return;
+  doneDraft={id,photos:[]};
+  document.getElementById('rd-note').value='';
+  renderDraftPhotos('done'); om('m-reqdone');
+}
+async function submitReqDone() {
+  if(reqBusy||!doneDraft.id) return;
+  const r=cachedReqs.find(x=>x.id===doneDraft.id);
+  if(!r) { cm('m-reqdone'); return; }
+  const now=new Date().toISOString(), who=staffName();
+  const upd={status:'done',doneAt:now,doneBy:who,doneNote:document.getElementById('rd-note').value.trim(),donePhotos:[...doneDraft.photos]};
+  if(!r.ackAt) { upd.ackAt=now; upd.ackBy=who; }
+  const btn=document.getElementById('rd-submit');
+  reqBusy=true; btn.disabled=true;
+  try {
+    await withTimeout(C.requests().doc(doneDraft.id).update(upd));
+    doneDraft={id:null,photos:[]};
+    cm('m-reqdone'); closeReq(); toast('완료 처리했습니다 — 고객 화면에 결과가 표시됩니다','ok');
+  } catch(e) { console.warn(e); toast('처리되지 않았습니다 — 통신 상태 확인 후 다시 눌러주세요','ng'); }
+  finally { reqBusy=false; btn.disabled=false; }
+}
+async function cancelReq(id) {
+  const r=cachedReqs.find(x=>x.id===id);
+  if(!r||r.status!=='new') { toast('이미 담당자가 확인한 요청은 취소할 수 없습니다','wa'); return; }
+  if(!confirm('이 요청을 취소하시겠습니까?')) return;
+  try { await withTimeout(C.requests().doc(id).delete()); closeReq(); toast('요청을 취소했습니다'); }
+  catch(e) { toast('취소되지 않았습니다 — 통신 상태를 확인해주세요','ng'); }
+}
+async function delReq(id) {
+  if(!confirm('이 요청 기록을 삭제하시겠습니까?\n고객 화면에서도 사라집니다.')) return;
+  try { await withTimeout(C.requests().doc(id).delete()); closeReq(); toast('삭제됨'); }
+  catch(e) { toast('삭제 실패','ng'); }
+}
+
+// ── 고객사: 오늘 현황 (인원·근무 상태만 표시, 출퇴근 시각·위치는 표시하지 않음) ──
+function stopClientStatus() { csUnsubs.forEach(u=>{ try { u(); } catch(e) {} }); csUnsubs=[]; }
+function startClientStatus() {
+  stopClientStatus();
+  if(role!=='client'||!clientSite) return;
+  const sid=clientSite.id;
+  csSess=[]; csRecs=[]; renderClientStatus();
+  csUnsubs.push(C.sessions().where('siteId','==',sid).onSnapshot(s=>{
+    csSess=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==='active'&&x.checkIn&&!x.checkOut);
+    renderClientStatus();
+  }, e=>console.warn('cs sess err',e)));
+  // 오늘 기록만 조회 (기록이 쌓여도 느려지지 않도록 사업장+날짜로 한정 — 둘 다 일치 조건이라 별도 색인 불필요)
+  csUnsubs.push(C.records().where('siteId','==',sid).where('day','==',ld()).onSnapshot(s=>{
+    const today=ld();
+    csRecs=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.checkIn&&ld(x.checkIn)===today);
+    renderClientStatus();
+  }, e=>console.warn('cs rec err',e)));
+}
+function renderClientStatus() {
+  const el=document.getElementById('cs-body');
+  const d=new Date();
+  const dateStr=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${['일','월','화','수','목','금','토'][d.getDay()]}요일`;
+  // 같은 사람이 하루에 여러 번 출퇴근해도 한 줄로 표시 (근무 중 우선)
+  const rows=new Map();
+  csRecs.forEach(r=>{ if(!rows.has(r.wName)) rows.set(r.wName,{name:r.wName,duty:r.duty,on:false}); });
+  csSess.forEach(s=>rows.set(s.wName,{name:s.wName,duty:s.duty,on:true}));
+  const list=[...rows.values()].sort((a,b)=>(b.on-a.on)||String(a.name).localeCompare(String(b.name)));
+  const onN=list.filter(x=>x.on).length;
+  el.innerHTML=`<div style="font-size:15px;font-weight:700;margin-bottom:3px">오늘 투입 현황</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:11px">${dateStr}</div>
+    <div class="sr" style="grid-template-columns:repeat(3,1fr)">
+      <div class="sbox"><div class="snum" style="color:var(--text)">${list.length}</div><div class="slbl">오늘 투입</div></div>
+      <div class="sbox"><div class="snum" style="color:var(--ok)">${onN}</div><div class="slbl">근무 중</div></div>
+      <div class="sbox"><div class="snum" style="color:var(--muted)">${list.length-onN}</div><div class="slbl">근무 종료</div></div>
+    </div>`
+    +(list.length?list.map((x,i)=>`<div class="cs-row">
+        <div class="wa2" style="background:${wc(i)}">${esc(ini(x.name))}</div>
+        <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">${esc(x.name)}</div>${x.duty&&x.duty!=='전체'?`<div style="font-size:11px;color:var(--muted)">${esc(x.duty)}</div>`:''}</div>
+        ${x.on?'<span class="tag tok">● 근무 중</span>':'<span class="tag" style="color:var(--muted);border:1px solid var(--border)">근무 종료</span>'}
+      </div>`).join('')
+      :'<div class="empty"><div class="empty-icon">🌙</div><div class="empty-text">아직 오늘 출근한 인원이 없습니다</div></div>');
+}
+
+// ── 사업장 설정: 고객사 계정 · 링크 ──
+function addClientField(name='',pin='') {
+  const div=document.createElement('div');
+  div.className='client-field frow';
+  div.style.marginBottom='6px';
+  div.innerHTML=`<input class="fi client-name" placeholder="이름 (예: 김실장)" maxlength="20" style="flex:1">
+    <input class="fi client-pin" placeholder="PIN 4자리" inputmode="numeric" maxlength="4" style="width:104px">
+    <button class="btn bd bsm" type="button" onclick="this.closest('.client-field').remove()">삭제</button>`;
+  div.querySelector('.client-name').value=name;
+  div.querySelector('.client-pin').value=pin;
+  document.getElementById('s-clients').appendChild(div);
+}
+function shareClientLink(siteId,idx) {
+  const s=cachedSites.find(x=>x.id===siteId), u=s&&(s.clientUsers||[])[idx];
+  if(!u) return;
+  const base=location.href.replace(/\/[^\/]*(\?.*)?$/,'');
+  const msg=`[BRICK IFM] ${s.name} 전용 페이지\n\n${u.name}님, 미화·세탁 관련 요청과 처리 결과를 아래 주소에서 확인하실 수 있습니다.\n\n👉 ${base}/index.html?c=${s.id}\n접속 PIN: ${u.pin}\n\n· 요청 등록 → 담당자 확인 → 처리 완료까지 실시간으로 표시됩니다\n· 한 번 로그인하면 다음부터는 주소만 열면 됩니다${s.mgrName||s.mgrPhone?`\n· 담당 매니저: ${[s.mgrName,s.mgrPhone].filter(x=>x).join(' ')}`:''}`;
+  if(navigator.share) { navigator.share({title:`${s.name} 전용 페이지`,text:msg}).catch(()=>{}); }
+  else {
+    navigator.clipboard.writeText(msg).then(()=>toast('고객사 링크+PIN 복사됨!','ok')).catch(()=>{
+      const t=document.createElement('textarea');t.value=msg;t.style.cssText='position:fixed;left:-9999px';
+      document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);
+      toast('고객사 링크+PIN 복사됨!','ok');
+    });
+  }
+}
+
+// ══════════════════════════════════════
 // UTILS
 // ══════════════════════════════════════
+// 날짜는 기기 현지시간(한국) 기준 — toISOString()은 UTC라 오전 9시 이전 기록이 전날로 밀리는 문제 방지
+function ld(v){const d=v?new Date(v):new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function dayStartISO(ds){return new Date(ds+'T00:00:00').toISOString();}
+function dayEndISO(ds){return new Date(ds+'T23:59:59.999').toISOString();}
 function fmtT(iso){if(!iso)return'-';const d=new Date(iso);return`${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;}
 function fmtDT(iso){if(!iso)return'-';const d=new Date(iso);return`${d.getMonth()+1}/${d.getDate()} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;}
 function elapsed(s){const ms=Date.now()-new Date(s).getTime();const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000);return h>0?`${h}시간 ${m}분`:`${m}분`;}
@@ -2180,7 +2754,7 @@ function elapsedB(s,e){const ms=new Date(e)-new Date(s);const h=Math.floor(ms/36
 function om(id){document.getElementById(id).classList.add('on');}
 function cm(id){document.getElementById(id).classList.remove('on');}
 document.querySelectorAll('.mo').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('on');}));
-function toast(msg,t=''){const e=document.getElementById('toast');e.textContent=msg;e.className='toast on'+(t?` ${t}2`:'');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800);}
+function toast(msg,t='',ms=2800){const e=document.getElementById('toast');e.textContent=msg;e.className='toast on'+(t?` ${t}2`:'');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms);}
 function pinHelp(){alert('기본 관리자 PIN: 0000\n근로자 PIN은 관리자가 설정합니다.');}
 
 // ══════════════════════════════════════
@@ -2198,8 +2772,9 @@ window.addEventListener('popstate', () => {
   if (exitConfirmed) return;
 
   // 모달이 열려있으면 모달만 닫기
-  const openModal = document.querySelector('.mo.on');
+  const openModal = [...document.querySelectorAll('.mo.on')].pop();
   if (openModal && openModal.id !== 'm-exit') {
+    if (openModal.id === 'm-req') openReqId = null;
     openModal.classList.remove('on');
     history.pushState({guard:2}, '');
     return;
