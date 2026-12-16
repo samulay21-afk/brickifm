@@ -690,6 +690,171 @@ html.lt .cs-d{font-size:13px}
   html.lt.desk #tp-cq > .gb{max-width:320px}
   html.lt.desk .toast{bottom:30px;font-size:14px}
 }
+
+/* ══════════════════════════════════════════════════════
+   v26 · 관리자 화면도 밝은 화면 + 목록은 표(나열식)
+   ══════════════════════════════════════════════════════ */
+.plbl,.lsub,.empty-text,.hint{word-break:keep-all}
+/* 화면 제목 줄 */
+.pgh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 12px;margin-bottom:14px;flex-wrap:wrap}
+html.lt .pgh .pg-t,.pgh .pg-t{margin-bottom:0}
+.pg-d{font-size:14px;color:var(--t2);margin-top:3px;font-variant-numeric:tabular-nums}
+.pg-d:empty{display:none}
+.pgh-sel{width:auto;max-width:210px;min-height:44px;padding-top:9px;padding-bottom:9px}
+.sec-h{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;margin:6px 0 10px}
+.hint{font-size:13px;color:var(--muted);line-height:1.55;margin-top:7px}
+.ct-h{margin:-4px 0 12px}
+.acts{display:flex;gap:6px;flex-shrink:0}
+.tags{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.sr3{grid-template-columns:repeat(3,1fr)}
+/* 조용한 버튼 (목록 안의 수정 · 삭제 · 링크) */
+.bq{background:var(--s1);border:1px solid var(--border);color:var(--t2)}
+.bq:hover{border-color:var(--dim);color:var(--text)}
+.bq.dng{color:var(--ng)}
+.bq.dng:hover{border-color:var(--ng);color:var(--ng)}
+/* 목록 위 검색 · 정렬 */
+.ltb{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ltb-q{flex:1 1 200px;max-width:340px}
+.srt{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:13px;color:var(--muted)}
+.srt button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--s1);color:var(--t2);font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer}
+.srt button.on{border-color:var(--Y);color:var(--Y);background:var(--brs)}
+/* 표 */
+html.lt .rtw{border-radius:16px}
+html.lt .rtable{font-size:14px}
+html.lt .rtable th{font-size:13px;font-weight:600;padding:11px 14px}
+html.lt .rtable td{padding:10px 14px}
+html.lt .rtable .mono{font-size:14px;font-variant-numeric:tabular-nums}
+html.lt .rtable td b{font-weight:700}
+.rtable.lst tbody tr,.rtable tr.live{cursor:default}
+.rtable .num{color:var(--muted);font-variant-numeric:tabular-nums;width:1%;text-align:right}
+.rtable .r{text-align:right}
+.rtable td.nm{white-space:normal;min-width:200px}
+.rtable .nm b{display:block;font-size:14.5px;line-height:1.35}
+.rtable .nm small{display:block;font-size:13px;color:var(--muted);margin-top:1px;line-height:1.4}
+.rtable td.wrap{white-space:normal;min-width:160px;line-height:1.45}
+.rtable .acts{justify-content:flex-end}
+.rtable tr.live td:first-child{box-shadow:inset 3px 0 0 var(--gd)}
+/* 오른쪽 끝 칸(수정 · 삭제 등)은 표를 옆으로 밀어도 항상 보이게 */
+.rtable.stk tbody tr{background:var(--s1)}
+.rtable.stk tbody tr:hover{background:var(--s2)}
+.rtable.stk th:last-child,.rtable.stk td:last-child{position:sticky;right:0}
+.rtable.stk td:last-child{background:inherit}
+.rtable.stk th:last-child{z-index:1}
+html.lt .rtable .btn.bsm{min-height:32px;padding:5px 11px}
+/* 근태 카드 (휴대폰) */
+html.lt .ai2{border-radius:14px;padding:13px 15px;margin-bottom:8px}
+html.lt .ai2:hover{border-color:var(--dim)}
+html.lt .ai2.live{border-color:var(--gd)}
+html.lt .ah2{gap:6px;margin-bottom:8px}
+html.lt .an{font-size:15.5px;line-height:1.35}
+.an small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:1px}
+html.lt .atimes{gap:14px;margin-bottom:6px}
+html.lt .atl{font-size:13px}
+html.lt .atv{font-family:var(--sans);font-size:14.5px;font-variant-numeric:tabular-nums}
+html.lt .atv.cin,html.lt .atv.cout{color:var(--text)}
+html.lt .pb{height:6px;border-radius:3px;background:var(--s3)}
+html.lt .pt{font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums}
+html.lt .tag.tng2{background:#FDECEA;color:var(--ng)}
+html.lt .tag.twa2{background:var(--n1);color:var(--warn)}
+.ah-al{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 12px}
+#gps-alert-list,#incomplete{max-height:190px;overflow-y:auto}
+.al-row{padding:10px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--border);margin-bottom:6px;font-size:14px;line-height:1.5;word-break:keep-all}
+.al-row:last-child{margin-bottom:0}
+.al-row .ng{color:var(--ng);font-weight:600}
+.al-row small{display:block;font-size:13px;color:var(--muted)}
+/* 사업장 카드 · 근로자 줄 (휴대폰) */
+html.lt .site-card{border-radius:16px;padding:15px 16px;margin-bottom:10px}
+html.lt .sch{gap:10px;margin-bottom:8px}
+html.lt .scn{font-size:16px;line-height:1.35}
+html.lt .scm{font-size:13px;margin-top:2px;line-height:1.4}
+.sc-meta{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:13px;color:var(--t2);margin-bottom:9px}
+.sc-meta .w{color:var(--warn);font-weight:600}
+.sc-acts{display:flex;flex-direction:column;gap:6px;margin-top:11px}
+html.lt .wr{border-radius:14px;padding:11px 12px 11px 15px;margin-bottom:6px;gap:10px}
+html.lt .wi2{min-width:0}
+html.lt .wn2{font-size:15.5px;font-weight:700;line-height:1.35}
+html.lt .ws2{font-size:13px;line-height:1.4;margin-top:1px}
+.ws2 .w{color:var(--warn);font-weight:600}
+html.lt .wr .btn.bsm{padding:7px 10px}
+/* 기록 상세 */
+html.lt .dico{display:none}
+html.lt .dr{padding:9px 0}
+html.lt .dlb{font-size:13px}
+html.lt .dvl{font-size:15px;font-weight:600;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.dv-s{font-size:13px;font-weight:500;color:var(--muted);margin-left:4px;font-variant-numeric:tabular-nums}
+.dsec{font-size:15px;font-weight:700;margin:18px 0 8px}
+.dsub{font-size:13px;font-weight:600;color:var(--t2);margin-bottom:6px}
+.ck-r{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:14.5px;line-height:1.4}
+.ck-r:last-of-type{border-bottom:none}
+.ck-r i{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--dim);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff}
+.ck-r.ok i{background:var(--Y);border-color:var(--Y)}
+.ck-r>span:first-of-type{flex:1;min-width:0}
+.ck-r.no .tt{color:var(--ng)}
+.ck-r.inf{color:var(--t2)}
+.memo-b{font-size:14.5px;line-height:1.6;background:var(--s2);border-radius:12px;padding:11px 13px;white-space:pre-wrap;word-break:break-word}
+/* 설정: 협력사 · 월간 리포트 */
+.pt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;margin-bottom:6px;background:var(--s1)}
+.pt-t{min-width:0}
+.pt-t b{display:block;font-size:14.5px;font-weight:700}
+.pt-t small{display:block;font-size:13px;color:var(--muted);line-height:1.45;margin-top:1px}
+.mr-n{display:flex;gap:10px;font-size:13.5px;color:var(--t2);flex-shrink:0;font-variant-numeric:tabular-nums}
+.mr-n .ng{color:var(--ng)}
+.mr-sum{margin-bottom:12px}
+.mr-sum .sbox{background:var(--s2)}
+.mr-sum .snum{font-size:20px}
+.ckl{display:flex;align-items:center;gap:9px;font-size:14.5px;margin-bottom:12px;cursor:pointer}
+.ckl input{width:18px;height:18px;accent-color:var(--Y);flex-shrink:0}
+.rf-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.rf-row>*{flex:1;min-width:0}
+.rf-row>span{flex:0 0 auto;color:var(--muted);font-size:14px}
+/* 캘린더 */
+.cal-t{font-size:15px;font-weight:700;text-align:center;margin-bottom:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-h{font-size:13px;font-weight:600;color:var(--muted);padding:4px 0}
+.cal-h.sun,.cal-d.sun b{color:var(--ng)}
+.cal-h.sat,.cal-d.sat b{color:var(--B)}
+.cal-d{min-height:50px;border:1px solid var(--border);border-radius:8px;padding:6px 2px;display:flex;flex-direction:column;gap:1px;align-items:center}
+.cal-d b{font-size:13.5px;font-weight:600}
+.cal-d span{font-size:12px;font-weight:600;color:var(--ok)}
+.cal-d.in{background:var(--d1);border-color:transparent}
+.cal-d.out{background:#FDECEA;border-color:transparent}
+.cal-d.out span{color:var(--ng)}
+/* 관리자 하단 메뉴 (휴대폰, 최대 6칸) */
+#s-app.adm .nb>span{white-space:nowrap;letter-spacing:-.04em}
+@media (max-width: 767px) {
+  #s-app.adm .bn{padding-left:4px;padding-right:4px}
+  #s-app.adm .sr4{grid-template-columns:repeat(2,1fr)}
+  #s-app.adm .mr-sum{grid-template-columns:repeat(2,1fr)}
+}
+/* PC */
+@media (min-width: 1024px) {
+  /* 표가 넓게 보이도록 확대 비율을 한 단계 낮춤 (1600px 이상에서만 1.1배) */
+  html.lt.desk{zoom:1}
+  html.lt.desk .pgh{margin-bottom:18px}
+  html.lt.desk .pg-t{font-size:22px}
+  html.lt.desk #today-att,html.lt.desk #sites-list,html.lt.desk #workers-list{display:block}
+  html.lt.desk #tp-ah.on{display:block}
+  html.lt.desk #tp-ah .sr4{gap:12px;margin-bottom:18px}
+  html.lt.desk #tp-ah .sbox,html.lt.desk #rec-summary .sbox{text-align:left;padding:16px 20px}
+  html.lt.desk #rec-summary .sr3{gap:12px;max-width:720px;margin-bottom:16px}
+  html.lt.desk .rf-bar{max-width:980px}
+  html.lt.desk .rf-bar .rf-row{margin-bottom:0}
+  html.lt.desk #cal-view{max-width:560px}
+  html.lt.desk #tp-aset.on{column-gap:20px}
+  html.lt.desk #tp-aset>.pgh{column-span:all}
+  html.lt.desk #rq-list.board .rq-col .rq-sec{font-size:15px;color:var(--text)}
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  html.lt.desk .rtable .c-lo,html.lt.desk .rtable .num{display:none}
+  html.lt.desk .rtable th,html.lt.desk .rtable td{padding-left:11px;padding-right:11px}
+  html.lt.desk .rtable.stk th:last-child,html.lt.desk .rtable.stk td:last-child{box-shadow:-1px 0 0 var(--border)}
+}
+@media (min-width: 1280px) {
+  html.lt.desk .rtable td.lk .tags{flex-wrap:nowrap}
+}
+@media (min-width: 1600px) {
+  html.lt.desk{zoom:1.1}
+}
 </style>
 </head>
 <body>
@@ -802,113 +967,126 @@ html.lt .cs-d{font-size:13px}
       <div id="wr-list"></div>
     </div>
 
-    <!-- 관리자: 현황 -->
+    <!-- 관리자: 오늘 현황 -->
     <div class="tp" id="tp-ah">
-      <div style="margin-bottom:10px" class="pc-full">
-        <select class="fs" id="asite-sel" onchange="renderAH()"><option value="">전체 사업장</option></select>
+      <div class="pgh">
+        <div><div class="pg-t">오늘 현황</div><div class="pg-d" id="ah-date"></div></div>
+        <select class="fs pgh-sel" id="asite-sel" onchange="renderAH()"><option value="">전체 사업장</option></select>
       </div>
-      <div class="sr sr4 pc-full" id="astats"></div>
-      <div id="gps-alerts" style="display:none" class="card pc-side"><div class="ct" style="color:var(--ng)">⚠️ 이상 근태 알림</div><div id="gps-alert-list"></div></div>
-      <div class="card pc-main"><div class="ct">오늘 근태 현황 <span id="live-badge" class="tag tok" style="font-size:9px;letter-spacing:0">● LIVE</span></div><div id="today-att"></div></div>
-      <div class="card pc-side" id="inc-card" style="display:none"><div class="ct">업무 미완료 알림</div><div id="incomplete"></div></div>
+      <div class="sr sr4" id="astats"></div>
+      <div class="ah-al">
+        <div id="gps-alerts" style="display:none" class="card"><div class="ct">이상 근태 알림</div><div id="gps-alert-list"></div></div>
+        <div class="card" id="inc-card" style="display:none"><div class="ct">업무 미완료 알림</div><div id="incomplete"></div></div>
+      </div>
+      <div class="sec-h"><span>오늘 근태</span><span id="live-badge" class="tag tok">실시간</span></div>
+      <div id="today-att"></div>
     </div>
 
-    <!-- 관리자: 기록 -->
+    <!-- 관리자: 근태 기록 -->
     <div class="tp" id="tp-ar">
+      <div class="pgh">
+        <div><div class="pg-t">근태 기록</div><div class="pg-d">기간 · 사업장 · 근로자를 골라 조회합니다</div></div>
+        <button class="btn bo bsm" onclick="toggleCal()" id="cal-toggle">출결 캘린더 보기</button>
+      </div>
       <div class="rf-bar">
-      <div style="display:flex;gap:7px;margin-bottom:7px">
-        <select class="fs" id="rf-site" onchange="renderRec()" style="flex:1"><option value="">전체 사업장</option></select>
-        <select class="fs" id="rf-worker" onchange="renderRec()" style="flex:1"><option value="">전체 근로자</option></select>
+      <div class="rf-row">
+        <select class="fs" id="rf-site" onchange="renderRec()"><option value="">전체 사업장</option></select>
+        <select class="fs" id="rf-worker" onchange="renderRec()"><option value="">전체 근로자</option></select>
       </div>
-      <div style="display:flex;gap:7px;margin-bottom:11px;align-items:center">
-        <input type="date" class="fi" id="rf-from" onchange="renderRec()" style="flex:1">
-        <span style="color:var(--muted);font-size:12px">~</span>
-        <input type="date" class="fi" id="rf-to" onchange="renderRec()" style="flex:1">
+      <div class="rf-row">
+        <input type="date" class="fi" id="rf-from" onchange="renderRec()">
+        <span>~</span>
+        <input type="date" class="fi" id="rf-to" onchange="renderRec()">
       </div>
       </div>
-      <div id="rec-summary" style="margin-bottom:11px"></div>
-      <div style="margin-bottom:11px">
-        <button class="btn bo bsm" onclick="toggleCal()" id="cal-toggle">📅 출결 캘린더 보기</button>
-        <div id="cal-view" style="display:none;margin-top:9px"></div>
-      </div>
+      <div id="rec-summary"></div>
+      <div id="cal-view" class="card" style="display:none"></div>
       <div id="rec-list"></div>
     </div>
 
     <!-- 관리자: 사업장 -->
     <div class="tp" id="tp-as">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px">
-        <div style="font-size:15px;font-weight:700">사업장 관리</div>
+      <div class="pgh">
+        <div><div class="pg-t">사업장</div><div class="pg-d" id="as-count"></div></div>
         <button class="btn bp bsm" onclick="openSite()">+ 추가</button>
+      </div>
+      <div class="ltb">
+        <input class="fi ltb-q" id="as-search" placeholder="사업장 이름 · 주소 검색" oninput="renderSites()" autocomplete="off">
+        <div class="srt" id="as-sort"></div>
       </div>
       <div id="sites-list"></div>
     </div>
 
     <!-- 관리자: 근로자 -->
     <div class="tp" id="tp-aw">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px">
-        <div style="font-size:15px;font-weight:700">근로자 관리</div>
+      <div class="pgh">
+        <div><div class="pg-t">근로자</div><div class="pg-d" id="aw-count"></div></div>
         <button class="btn bp bsm" id="btn-add-worker" onclick="openWorker()">+ 추가</button>
       </div>
-      <input class="fi" id="aw-search" placeholder="이름 또는 사업장 검색 (초성 가능)" oninput="renderWorkers()" autocomplete="off" style="display:none;margin-bottom:9px">
-      <div id="aw-count" style="display:none;font-size:11px;color:var(--muted);margin:0 2px 7px"></div>
+      <div class="ltb">
+        <input class="fi ltb-q" id="aw-search" placeholder="이름 또는 사업장 검색 (초성 가능)" oninput="renderWorkers()" autocomplete="off" style="display:none">
+        <div class="srt" id="aw-sort"></div>
+      </div>
       <div id="workers-list"></div>
     </div>
 
     <!-- 관리자: 설정 -->
     <div class="tp" id="tp-aset">
+      <div class="pgh"><div class="pg-t">설정</div></div>
       <div class="card">
         <div class="ct">관리자 PIN 변경</div>
         <div class="frow">
-          <input class="fi" id="np1" type="password" placeholder="새 PIN 4자리" maxlength="4" style="flex:1">
-          <input class="fi" id="np2" type="password" placeholder="확인" maxlength="4" style="width:88px">
-          <button class="btn bp bsm" onclick="chgPin()">변경</button>
+          <input class="fi" id="np1" type="password" placeholder="새 PIN 4자리" maxlength="4" style="flex:1;min-width:0">
+          <input class="fi" id="np2" type="password" placeholder="확인" maxlength="4" style="width:96px">
+          <button class="btn bp bsm" onclick="chgPin()" style="flex-shrink:0">변경</button>
         </div>
       </div>
       <div class="card">
-        <div class="ct">요청 알림 발송 <span style="font-size:10px;letter-spacing:0;color:var(--muted)">(고객 요청 → 카카오 알림톡)</span></div>
-        <div id="nf-state" style="font-size:12px;color:var(--muted);margin-bottom:9px">불러오는 중...</div>
-        <div class="fg"><label class="fl">카카오 채널 ID (솔라피 → 카카오 채널 연동 후 표시)</label><input class="fi" id="nf-pf" placeholder="채널 심사 통과 후 입력" maxlength="60" autocomplete="off"></div>
+        <div class="ct">요청 알림 발송</div>
+        <div class="hint ct-h">고객 요청이 등록되면 카카오 알림톡으로 알립니다</div>
+        <div id="nf-state" class="hint" style="margin:0 0 10px;font-weight:600">불러오는 중...</div>
+        <div class="fg"><label class="fl">카카오 채널 ID (솔라피에서 카카오 채널 연동 후 표시)</label><input class="fi" id="nf-pf" placeholder="채널 심사 통과 후 입력" maxlength="60" autocomplete="off"></div>
         <div class="fg"><label class="fl">알림톡 템플릿 ID (템플릿 검수 통과 후 표시)</label><input class="fi" id="nf-tpl" placeholder="템플릿 검수 통과 후 입력" maxlength="60" autocomplete="off"></div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;cursor:pointer"><input type="checkbox" id="nf-on" style="width:18px;height:18px"> 알림 발송 사용</label>
+        <label class="ckl"><input type="checkbox" id="nf-on"> 알림 발송 사용</label>
         <button class="btn bp bfw" id="nf-save" onclick="saveNotifyCfg()">저장</button>
-        <div style="font-size:11px;color:var(--muted);margin-top:7px;line-height:1.6">받는 사람 번호는 「사업장」 탭 → 사업장 수정 화면에서 사업장별로 넣습니다</div>
+        <div class="hint">받는 사람 번호는 「사업장」 메뉴의 사업장 수정 화면에서 사업장별로 넣습니다</div>
       </div>
       <div class="card">
-        <div class="ct">협력사 관리 <span style="font-size:10px;letter-spacing:0;color:var(--muted)">(용역 업체 전용 조회 계정)</span></div>
-        <div id="partners-list" style="margin-bottom:9px"></div>
-        <div style="display:flex;gap:7px">
+        <div class="ct">협력사 관리</div>
+        <div class="hint ct-h">협력사 PIN으로 로그인하면 담당 사업장의 현황 · 기록만 조회됩니다</div>
+        <div id="partners-list" style="margin-bottom:10px"></div>
+        <div style="display:flex;gap:8px">
           <button class="btn bp bsm" style="flex:1" onclick="openPartner()">+ 협력사 추가</button>
-          <button class="btn bo bsm" style="flex:1" onclick="seedJustcare()">⚡ 저스트케어 기본 세팅</button>
+          <button class="btn bo bsm" style="flex:1" onclick="seedJustcare()">저스트케어 기본 세팅</button>
         </div>
-        <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6">협력사 PIN으로 로그인하면 담당 사업장의 현황·기록만 조회됩니다</div>
       </div>
       <div class="card">
         <div class="ct">데이터 내보내기</div>
-        <div style="display:flex;gap:7px;margin-bottom:9px;align-items:center">
-          <input type="date" class="fi" id="csv-from" style="flex:1">
-          <span style="color:var(--muted);font-size:12px">~</span>
-          <input type="date" class="fi" id="csv-to" style="flex:1">
+        <div class="rf-row" style="margin-bottom:10px">
+          <input type="date" class="fi" id="csv-from">
+          <span>~</span>
+          <input type="date" class="fi" id="csv-to">
         </div>
-        <button class="btn bo bfw" onclick="exportCSV()">📤 기록 CSV 내보내기</button>
-        <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:5px">날짜 미선택 시 전체 내보내기</div>
+        <button class="btn bo bfw" onclick="exportCSV()">기록 CSV 내보내기</button>
+        <div class="hint" style="text-align:center">날짜를 고르지 않으면 전체를 내보냅니다</div>
       </div>
       <div class="card">
         <div class="ct">월간 리포트</div>
-        <div style="display:flex;gap:7px;margin-bottom:9px;align-items:center">
-          <input type="month" class="fi" id="report-month" style="flex:1">
-          <select class="fs" id="report-site" style="flex:1"><option value="">전체 사업장</option></select>
+        <div class="rf-row" style="margin-bottom:10px">
+          <input type="month" class="fi" id="report-month">
+          <select class="fs" id="report-site"><option value="">전체 사업장</option></select>
         </div>
-        <button class="btn bp bfw" onclick="genMonthlyReport()">📊 월간 리포트 생성</button>
-        <div id="monthly-report" style="margin-top:11px"></div>
+        <button class="btn bp bfw" onclick="genMonthlyReport()">월간 리포트 생성</button>
+        <div id="monthly-report" style="margin-top:12px"></div>
       </div>
     </div>
 
     <!-- 요청함 (근로자·관리자 공용) -->
     <div class="tp" id="tp-rq">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;gap:8px">
-        <div class="pg-t" style="margin-bottom:0;flex-shrink:0">고객 요청</div>
+        <div class="pg-t" id="rq-title" style="margin-bottom:0;flex-shrink:0">고객 요청</div>
         <div style="display:flex;gap:6px;align-items:center;min-width:0">
-          <select class="fs" id="rq-site" onchange="renderReqTab()" style="width:auto;max-width:150px;padding:6px 9px;font-size:12px"></select>
+          <select class="fs" id="rq-site" onchange="renderReqTab()" style="width:auto;max-width:150px;padding:6px 9px;font-size:13px"></select>
           <button class="btn bp bsm" id="rq-add" onclick="openReqNew()" style="flex-shrink:0">+ 요청 등록</button>
         </div>
       </div>
@@ -932,14 +1110,14 @@ html.lt .cs-d{font-size:13px}
   <nav class="bn" id="bnav">
     <button class="nb hid on" id="bn-wh" onclick="goTab('wh')"><div class="ni"><span class="em">🏠</span><svg class="ic" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div><span>오늘</span></button>
     <button class="nb hid" id="bn-wr" onclick="goTab('wr')"><div class="ni"><span class="em">📋</span><svg class="ic" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><span>내 기록</span></button>
-    <button class="nb hid" id="bn-ah" onclick="goTab('ah')"><div class="ni">📊</div><span>현황</span></button>
-    <button class="nb hid" id="bn-ar" onclick="goTab('ar')"><div class="ni">📋</div><span>기록</span></button>
+    <button class="nb hid" id="bn-ah" onclick="goTab('ah')"><div class="ni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></div><span>오늘 현황</span></button>
+    <button class="nb hid" id="bn-ar" onclick="goTab('ar')"><div class="ni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15.5l2 2 4-4"/></svg></div><span>근태 기록</span></button>
     <button class="nb hid" id="bn-rq" onclick="goTab('rq')"><div class="ni"><span class="em">🔔</span><svg class="ic" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><span>요청</span><b class="nbg" id="rq-badge"></b></button>
     <button class="nb hid" id="bn-cq" onclick="goTab('cq')"><div class="ni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></div><span>요청</span></button>
     <button class="nb hid" id="bn-cs" onclick="goTab('cs')"><div class="ni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/></svg></div><span>오늘 현황</span></button>
-    <button class="nb hid" id="bn-as" onclick="goTab('as')"><div class="ni">🏥</div><span>사업장</span></button>
-    <button class="nb hid" id="bn-aw" onclick="goTab('aw')"><div class="ni">👥</div><span>근로자</span></button>
-    <button class="nb hid" id="bn-aset" onclick="goTab('aset')"><div class="ni">⚙️</div><span>설정</span></button>
+    <button class="nb hid" id="bn-as" onclick="goTab('as')"><div class="ni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 10h4a1 1 0 0 1 1 1v10"/><path d="M2 21h20M8 8h3M8 12h3M8 16h3"/></svg></div><span>사업장</span></button>
+    <button class="nb hid" id="bn-aw" onclick="goTab('aw')"><div class="ni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a6 6 0 0 1 3.5 5.5"/></svg></div><span>근로자</span></button>
+    <button class="nb hid" id="bn-aset" onclick="goTab('aset')"><div class="ni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></div><span>설정</span></button>
   </nav>
 </div>
 
@@ -965,7 +1143,7 @@ html.lt .cs-d{font-size:13px}
         <input class="fi" id="s-lat" placeholder="위도 37.5665" type="number" step="any">
         <input class="fi" id="s-lng" placeholder="경도 126.9780" type="number" step="any">
       </div>
-      <button class="btn bi bsm bfw" onclick="grabGPS()">📍 현재 위치로 자동 설정</button>
+      <button class="btn bq bsm bfw" onclick="grabGPS()">현재 위치로 자동 설정</button>
     </div>
     <div class="fg">
       <label class="fl">직무별 업무 항목</label>
@@ -976,7 +1154,7 @@ html.lt .cs-d{font-size:13px}
     <div class="fg">
       <label class="fl">사업장 관리자 PIN (4자리, 선택)</label>
       <input class="fi" id="s-apin" type="password" placeholder="미설정 시 사업장 관리자 없음" maxlength="4">
-      <div style="font-size:11px;color:var(--muted);margin-top:4px">이 PIN으로 로그인하면 해당 사업장만 볼 수 있습니다</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">이 PIN으로 로그인하면 해당 사업장만 볼 수 있습니다</div>
     </div>
     <div class="fg">
       <label class="fl">담당 매니저 (고객사 화면에 표시, 선택)</label>
@@ -989,13 +1167,13 @@ html.lt .cs-d{font-size:13px}
       <label class="fl">고객사 접속 계정 (요청 등록 · 처리 결과 확인용)</label>
       <div id="s-clients"></div>
       <button class="btn bo bsm" type="button" onclick="addClientField()" style="margin-top:7px">+ 계정 추가</button>
-      <div style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6">계정을 등록하면 이 사업장 전용 주소가 생기고, 소속 근로자 화면에 「요청」 탭이 나타납니다</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:5px;line-height:1.6">계정을 등록하면 이 사업장 전용 주소가 생기고, 소속 근로자 화면에 「요청」 탭이 나타납니다</div>
     </div>
     <div class="fg">
       <label class="fl">요청 알림 받을 번호 (카카오톡, 최대 5명)</label>
       <div id="s-alerts"></div>
       <button class="btn bo bsm" type="button" id="s-alert-add" onclick="addAlertField()" style="margin-top:7px">+ 번호 추가</button>
-      <div id="s-alert-hint" style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6">고객 요청이 등록되면 이 번호의 카카오톡으로 알림이 갑니다 (예: 미화 팀장, 본사 담당자)</div>
+      <div id="s-alert-hint" style="font-size:13px;color:var(--muted);margin-top:5px;line-height:1.6">고객 요청이 등록되면 이 번호의 카카오톡으로 알림이 갑니다 (예: 미화 팀장, 본사 담당자)</div>
     </div>
     <input type="hidden" id="s-eid">
     <button class="btn bp bfw" onclick="saveSite()" style="margin-top:11px">저장</button>
@@ -1010,7 +1188,7 @@ html.lt .cs-d{font-size:13px}
     <div class="fg"><label class="fl">담당 직무</label><select class="fs" id="w-duty"><option value="">전체 (기본)</option></select></div>
     <div class="fg"><label class="fl">개인 PIN (4자리) *</label><input class="fi" id="w-pin" type="password" placeholder="0000" maxlength="4"></div>
     <div class="fg"><label class="fl">휴대폰 번호 뒤 4자리 (선택)</label><input class="fi" id="w-tel4" inputmode="numeric" placeholder="예: 5821" maxlength="4" autocomplete="off"></div>
-    <div style="font-size:11px;color:var(--muted);margin-bottom:11px;line-height:1.6">번호 뒤 4자리를 넣어 두면 근로자가 이름을 찾지 않고 번호로 들어옵니다. 전체 번호는 저장하지 않습니다.</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:11px;line-height:1.6">번호 뒤 4자리를 넣어 두면 근로자가 이름을 찾지 않고 번호로 들어옵니다. 전체 번호는 저장하지 않습니다.</div>
     <input type="hidden" id="w-eid">
     <button class="btn bp bfw" onclick="saveWorker()">저장</button>
   </div>
@@ -1175,10 +1353,10 @@ function ic(n,s=20,w=1.8){return `<svg class="ic" aria-hidden="true" width="${s}
 function em(e,n,s,w){return `<span class="em">${e}</span>${ic(n,s,w)}`;}
 const LT=()=>document.documentElement.classList.contains('lt');
 // 밝은 화면: 들어가기 · 근로자 · 고객사 / 기존 화면: 관리자(협력사 · 사업장 관리자 포함)
+// v26: 관리자 화면까지 모두 밝은 화면
 function setTheme(id){
-  const lt=!(id==='s-app'&&role==='admin');
-  document.documentElement.classList.toggle('lt',lt);
-  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',lt?'#F2F3F5':'#0A0E1A');
+  document.documentElement.classList.add('lt');
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content','#F2F3F5');
 }
 const DAYS=['일','월','화','수','목','금','토'];
 function todayLabel(){const d=new Date();return `${d.getMonth()+1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`;}
@@ -1535,13 +1713,16 @@ function logout() {
 // PC 레이아웃은 관리자·협력사·고객사 화면에만 적용 (근로자 화면은 항상 폰 형태)
 function setDesk(on) { document.documentElement.classList.toggle('desk', !!on); }
 window.matchMedia('(min-width:1024px)').addEventListener('change',()=>{
-  // 창 폭이 바뀌어 표↔카드가 전환될 때 기록 목록 다시 그림
-  const ar=document.getElementById('tp-ar');
-  if(ar&&ar.classList.contains('on')&&lastRecs.length) document.getElementById('rec-list').innerHTML=recListHTML(lastRecs);
+  // 창 폭이 바뀌어 표↔카드가 전환될 때 보고 있는 목록을 다시 그림
+  const on=id=>{ const e=document.getElementById(id); return !!e&&e.classList.contains('on'); };
+  if(on('tp-ar')&&lastRecs.length) document.getElementById('rec-list').innerHTML=recListHTML(lastRecs);
+  if(role==='admin') { if(on('tp-ah')) renderAH(); if(on('tp-as')) renderSites(); if(on('tp-aw')) renderWorkers(); }
 });
 function applyRole() {
   const rb=document.getElementById('rbadge');
   setDesk(role==='admin'||role==='client');
+  document.getElementById('s-app').classList.toggle('adm',role==='admin');
+  { const rl=document.querySelector('#bn-rq > span'); if(rl) rl.textContent=role==='admin'?'요청 기록':'요청'; }
   if(role==='client') { applyClientRole(); return; }
   if(role==='admin') {
     if(partnerScope) {
@@ -2253,6 +2434,10 @@ function tkBar(x) {
   const pct=k.d/k.t*100, fc=pct===100?'pok':pct>0?'pwa':'png2';
   return `<div class="prog"><div class="pb"><div class="pf ${fc}" style="width:${pct}%"></div></div><div class="pt">${k.d}/${k.t}</div></div>`;
 }
+// 위치 이상(현장 밖 · GPS 미확인)일 때만 표시
+function gpsWarn(x) {
+  return x.gpsStatus==='out'?`<span class="tag tng2">현장 밖${x.checkInDist?' '+x.checkInDist+'m':''}</span>`:x.gpsStatus==='none'?'<span class="tag twa2">GPS 미확인</span>':'';
+}
 function renderAH() {
   const sf=document.getElementById('asite-sel')?.value;
   const today=new Date().toDateString();
@@ -2264,57 +2449,54 @@ function renderAH() {
   const doneT=[...tr,...live].reduce((a,x)=>a+tkStat(x).d,0);
   const abn=[...tr,...live].filter(x=>x.gpsStatus==='out'||x.gpsStatus==='none').length;
   setupASel();
+  const dEl=document.getElementById('ah-date'); if(dEl) dEl.textContent=todayLabel();
   document.getElementById('astats').innerHTML=`
-    <div class="sbox"><div class="snum" style="color:var(--ok)">${totalWorkers}</div><div class="slbl">오늘 출근</div></div>
-    <div class="sbox"><div class="snum" style="color:var(--Y)">${live.length}</div><div class="slbl">근무 중</div></div>
-    <div class="sbox"><div class="snum" style="color:var(--O)">${cout}</div><div class="slbl">퇴근 완료</div></div>
-    ${allT?`<div class="sbox"><div class="snum" style="color:var(--B)">${Math.round(doneT/allT*100)}%</div><div class="slbl">업무완료율</div></div>`
-          :`<div class="sbox"><div class="snum" style="color:${abn?'var(--ng)':'var(--muted)'}">${abn}</div><div class="slbl">이상 근태</div></div>`}`;
+    <div class="sbox"><div class="snum">${totalWorkers}</div><div class="slbl">오늘 출근</div></div>
+    <div class="sbox"><div class="snum" style="color:var(--ok)">${live.length}</div><div class="slbl">근무 중</div></div>
+    <div class="sbox"><div class="snum">${cout}</div><div class="slbl">퇴근 완료</div></div>
+    ${allT?`<div class="sbox"><div class="snum">${Math.round(doneT/allT*100)}%</div><div class="slbl">업무완료율</div></div>`
+          :`<div class="sbox"><div class="snum" style="color:${abn?'var(--ng)':'var(--dim)'}">${abn}</div><div class="slbl">이상 근태</div></div>`}`;
   const ael=document.getElementById('today-att');
-  // 근무 중 세션 먼저 표시
-  let html='';
-  if(live.length) {
-    html+=live.map(s=>{
-      return`<div class="ai2" style="border-color:rgba(45,212,191,.3)">
-        <div class="ah2"><div class="an">${s.wName} <span style="font-size:11px;color:var(--muted)">${s.siteName}${s.duty?' · '+s.duty:''}</span></div>
-          <span class="tag tok" style="animation:pulse2 2s ease infinite">● 근무 중</span>
-          ${s.gpsStatus==='out'?`<span class="tag tng2">📍 현장 밖${s.checkInDist?' ('+s.checkInDist+'m)':''}</span>`:s.gpsStatus==='none'?'<span class="tag twa2">📍 GPS 미확인</span>':''}</div>
+  const who=x=>`${esc(x.siteName||'')}${x.duty?' · '+esc(x.duty):''}`;
+  if(!live.length&&!tr.length) ael.innerHTML='<div class="empty"><div class="empty-text">오늘 출근 기록 없음</div></div>';
+  else if(isDesk()) {
+    // PC: 표(나열식). 근무 중인 사람이 위
+    const useTk=[...tr,...live].some(x=>tkStat(x).on);
+    const tk=x=>{ if(!useTk) return ''; const k=tkStat(x); return `<td class="mono">${k.on&&k.t?`${k.d}/${k.t}`:'<span class="mut">-</span>'}</td>`; };
+    ael.innerHTML=`<div class="rtw"><table class="rtable stk"><thead><tr><th>근로자</th><th>사업장 · 직무</th><th>상태</th><th>출근</th><th>퇴근</th><th>근무 시간</th><th>위치</th>${useTk?'<th>업무</th>':''}<th></th></tr></thead><tbody>`
+      +live.map(s=>`<tr class="live"><td><b>${esc(s.wName||'')}</b></td><td class="mut">${who(s)}</td><td><span class="tag tok">근무 중</span></td>
+          <td class="mono">${fmtT(s.checkIn)}</td><td class="mut">-</td><td class="mono">${elapsed(s.checkIn)}</td><td>${gpsTagHTML(s)}</td>${tk(s)}
+          <td class="r"><button class="btn bq dng bsm" onclick="forceCheckout('${s.id}')">강제 체크아웃</button></td></tr>`).join('')
+      +tr.map(r=>`<tr onclick="openRec('${r.id}')"><td><b>${esc(r.wName||'')}</b></td><td class="mut">${who(r)}</td><td>${r.checkOut?'<span class="tag tgy">퇴근</span>':'<span class="tag twa">미퇴근</span>'}</td>
+          <td class="mono">${fmtT(r.checkIn)}</td><td class="mono">${r.checkOut?fmtT(r.checkOut):'-'}</td><td class="mono">${r.checkOut?elapsedB(r.checkIn,r.checkOut):'-'}</td><td>${gpsTagHTML(r)}</td>${tk(r)}<td></td></tr>`).join('')
+      +'</tbody></table></div>';
+  } else {
+    ael.innerHTML=live.map(s=>`<div class="ai2 live">
+        <div class="ah2"><div class="an">${esc(s.wName||'')}<small>${who(s)}</small></div><span class="tag tok">근무 중</span>${gpsWarn(s)}</div>
         <div class="atimes">
           <div class="atime"><span class="atl">출근</span><span class="atv cin">${fmtT(s.checkIn)}</span></div>
           <div class="atime"><span class="atl">경과</span><span class="atv">${elapsed(s.checkIn)}</span></div>
         </div>
         ${tkBar(s)}
-        <button class="btn bd bsm bfw" style="margin-top:7px" onclick="forceCheckout('${s.id}')">🚫 강제 체크아웃</button>
-      </div>`;
-    }).join('');
-  }
-  // 퇴근 완료 기록
-  if(tr.length) {
-    html+=tr.map(r=>{
-      return`<div class="ai2" onclick="openRec('${r.id}')">
-        <div class="ah2"><div class="an">${r.wName} <span style="font-size:11px;color:var(--muted)">${r.siteName}${r.duty?' · '+r.duty:''}</span></div>
-          ${r.checkOut?'<span class="tag tok">퇴근</span>':'<span class="tag twa">미퇴근</span>'}
-          ${r.gpsStatus==='out'?`<span class="tag tng2">📍 현장 밖${r.checkInDist?' ('+r.checkInDist+'m)':''}</span>`:r.gpsStatus==='none'?'<span class="tag twa2">📍 GPS 미확인</span>':''}</div>
+        <button class="btn bq dng bsm bfw" style="margin-top:9px" onclick="forceCheckout('${s.id}')">강제 체크아웃</button>
+      </div>`).join('')
+      +tr.map(r=>`<div class="ai2" onclick="openRec('${r.id}')">
+        <div class="ah2"><div class="an">${esc(r.wName||'')}<small>${who(r)}</small></div>${r.checkOut?'<span class="tag tgy">퇴근</span>':'<span class="tag twa">미퇴근</span>'}${gpsWarn(r)}</div>
         <div class="atimes">
           <div class="atime"><span class="atl">출근</span><span class="atv cin">${fmtT(r.checkIn)}</span></div>
           ${r.checkOut?`<div class="atime"><span class="atl">퇴근</span><span class="atv cout">${fmtT(r.checkOut)}</span></div>`:''}
           ${r.checkOut?`<div class="atime"><span class="atl">근무</span><span class="atv">${elapsedB(r.checkIn,r.checkOut)}</span></div>`:''}
         </div>
         ${tkBar(r)}
-      </div>`;
-    }).join('');
+      </div>`).join('');
   }
-  ael.innerHTML=html||'<div class="empty"><div class="empty-icon">🌙</div><div class="empty-text">오늘 출근 기록 없음</div></div>';
   const iel=document.getElementById('incomplete');
   const inc=tr.filter(r=>{const k=tkStat(r);return r.checkOut&&k.on&&k.t>0&&k.d<k.t;});
   const incCard=document.getElementById('inc-card');
   if(incCard) incCard.style.display=[...tr,...live].some(x=>x.taskCheck===true)?'':'none';
-  iel.innerHTML=!inc.length?'<div style="color:var(--muted);font-size:12px;text-align:center;padding:7px">미완료 항목 없음 ✓</div>':
+  iel.innerHTML=!inc.length?'<div class="hint" style="margin:0">미완료 항목 없음</div>':
     inc.map(r=>{const nd=r.taskLabels?.filter((_,i)=>!r.tasks[i])||[];
-      return`<div style="padding:9px;background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.2);border-radius:var(--r3);margin-bottom:6px">
-        <div style="font-size:13px;font-weight:700;margin-bottom:5px;color:var(--ng)">⚠️ ${r.wName} · ${r.siteName}</div>
-        ${nd.map(t=>`<div style="font-size:12px;color:var(--muted);padding:1px 0">• ${t}</div>`).join('')}
-      </div>`;}).join('');
+      return `<div class="al-row"><b>${esc(r.wName||'')}</b> · ${esc(r.siteName||'')}${nd.map(t=>`<small>· ${esc(t)}</small>`).join('')}</div>`;}).join('');
   // 이상 근태 알림 (현장 밖 + GPS 미확인)
   const alertEl=document.getElementById('gps-alerts');
   const alertList=document.getElementById('gps-alert-list');
@@ -2323,14 +2505,11 @@ function renderAH() {
     alertEl.style.display='block';
     alertList.innerHTML=alerts.map(r=>{
       const tag=r.gpsStatus==='out'?`현장 밖${r.checkInDist?' ('+r.checkInDist+'m)':''}`:'GPS 미확인';
-      const time=fmtT(r.checkIn);
-      return`<div style="padding:8px;background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.15);border-radius:var(--r3);margin-bottom:5px;font-size:12px">
-        <span style="font-weight:700">${r.wName}</span> · ${r.siteName} · ${time} · <span style="color:var(--ng)">${tag}</span>
-      </div>`;
+      return `<div class="al-row"><b>${esc(r.wName||'')}</b> · ${esc(r.siteName||'')} · ${fmtT(r.checkIn)} · <span class="ng">${tag}</span></div>`;
     }).join('');
   } else { alertEl.style.display='none'; }
-  const ahTab=document.getElementById('tp-ah'), ic=document.getElementById('inc-card');
-  if(ahTab) ahTab.classList.toggle('no-side', alertEl.style.display==='none' && (!ic||ic.style.display==='none'));
+  const ahTab=document.getElementById('tp-ah'), icd=document.getElementById('inc-card');
+  if(ahTab) ahTab.classList.toggle('no-side', alertEl.style.display==='none' && (!icd||icd.style.display==='none'));
 }
 
 // ══════════════════════════════════════
@@ -2356,7 +2535,7 @@ function setupRF() {
     const wlist=(adminSiteId||partnerScope)?cachedWorkers.filter(w=>getWorkerSites(w).some(id=>inAdminScope(id))):cachedWorkers;
     const plist=partnerScope?cachedPartners.filter(p=>p.id===partnerScope.id):cachedPartners.filter(p=>(p.siteIds||[]).some(id=>inAdminScope(id)));
     wf.innerHTML='<option value="">전체 근로자</option>'
-      +plist.map(p=>`<option value="partner:${p.id}"${('partner:'+p.id)===curW?' selected':''}>🤝 ${p.name}</option>`).join('')
+      +plist.map(p=>`<option value="partner:${p.id}"${('partner:'+p.id)===curW?' selected':''}>${esc(p.name)} (협력사)</option>`).join('')
       +wlist.map(w=>`<option value="${w.id}"${w.id===curW?' selected':''}>${w.name}</option>`).join('');
   }
   if(!document.getElementById('rf-from').value) {
@@ -2371,28 +2550,27 @@ function gpsTagHTML(r) {
   return r.gpsStatus==='out'?`<span class="tag tng2">현장 밖${r.checkInDist?' '+r.checkInDist+'m':''}</span>`:r.gpsStatus==='none'?'<span class="tag twa2">GPS 미확인</span>':'<span class="tag tok">현장 내</span>';
 }
 function recListHTML(recs) {
+  const who=r=>`${esc(r.siteName||'')}${r.duty?' · '+esc(r.duty):''}`;
   if(isDesk()) {
     return `<div class="rtw"><table class="rtable"><thead><tr><th>날짜</th><th>근로자</th><th>사업장 · 직무</th><th>출근</th><th>퇴근</th><th>근무시간</th><th>위치</th><th>업무</th><th>첨부</th></tr></thead><tbody>`
       +recs.map(r=>{
         const k=tkStat(r), pc=(r.photosB?.length||0)+(r.photosA?.length||0);
-        return `<tr onclick="openRec('${r.id}')"><td class="mono">${r.checkIn?ld(r.checkIn):''}</td><td><b>${esc(r.wName||'')}</b></td><td class="mut">${esc(r.siteName||'')}${r.duty?' · '+esc(r.duty):''}</td>
-          <td class="mono cin">${fmtT(r.checkIn)}</td><td class="mono cout">${r.checkOut?fmtT(r.checkOut):'<span class="tag twa">미퇴근</span>'}</td><td class="mono">${r.checkOut?elapsedB(r.checkIn,r.checkOut):'-'}</td>
+        return `<tr onclick="openRec('${r.id}')"><td class="mono">${r.checkIn?ld(r.checkIn):''}</td><td><b>${esc(r.wName||'')}</b></td><td class="mut">${who(r)}</td>
+          <td class="mono">${fmtT(r.checkIn)}</td><td class="mono">${r.checkOut?fmtT(r.checkOut):'<span class="tag twa">미퇴근</span>'}</td><td class="mono">${r.checkOut?elapsedB(r.checkIn,r.checkOut):'-'}</td>
           <td>${gpsTagHTML(r)}</td><td class="mono">${k.on&&k.t?`${k.d}/${k.t}`:'<span class="mut">-</span>'}</td>
-          <td>${pc?`<span class="tag tbl">📷 ${pc}</span>`:''}${r.memo?'<span class="tag tac">메모</span>':''}</td></tr>`;
+          <td><div class="tags">${pc?`<span class="tag tbl">사진 ${pc}</span>`:''}${r.memo?'<span class="tag tac">메모</span>':''}</div></td></tr>`;
       }).join('')+'</tbody></table></div>';
   }
   return recs.map(r=>{
     const pc=(r.photosB?.length||0)+(r.photosA?.length||0);
-    return`<div class="ai2" onclick="openRec('${r.id}')">
-      <div class="ah2"><div class="an">${r.wName}</div><div style="font-family:var(--mono);font-size:11px;color:var(--muted)">${r.checkIn?ld(r.checkIn):''}</div></div>
-      <div style="margin-bottom:5px"><span style="font-size:11px;color:var(--muted)">${r.siteName}${r.duty?' · '+r.duty:''}</span>
-        ${pc?`<span class="tag tbl" style="margin-left:6px">📷 ${pc}</span>`:''}
-        ${r.memo?'<span class="tag tac" style="margin-left:4px">메모</span>':''}</div>
+    return `<div class="ai2" onclick="openRec('${r.id}')">
+      <div class="ah2"><div class="an">${esc(r.wName||'')}<small>${who(r)}</small></div><span class="rq-when">${r.checkIn?ld(r.checkIn):''}</span></div>
       <div class="atimes">
         <div class="atime"><span class="atl">출근</span><span class="atv cin">${fmtT(r.checkIn)}</span></div>
         ${r.checkOut?`<div class="atime"><span class="atl">퇴근</span><span class="atv cout">${fmtT(r.checkOut)}</span></div>`:'<span class="tag twa">미체크아웃</span>'}
         ${r.checkOut?`<div class="atime"><span class="atl">근무</span><span class="atv">${elapsedB(r.checkIn,r.checkOut)}</span></div>`:''}
       </div>
+      ${pc||r.memo?`<div class="tags" style="margin-bottom:6px">${pc?`<span class="tag tbl">사진 ${pc}</span>`:''}${r.memo?'<span class="tag tac">메모</span>':''}</div>`:''}
       ${tkBar(r)}
     </div>`;
   }).join('');
@@ -2404,7 +2582,7 @@ async function renderRec() {
   const to=document.getElementById('rf-to')?.value;
   const el=document.getElementById('rec-list');
   const sum=document.getElementById('rec-summary');
-  el.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">불러오는 중...</div>';
+  el.innerHTML='<div class="empty"><div class="empty-text">불러오는 중...</div></div>';
   try {
     let q=C.records().orderBy('checkIn','desc');
     if(from) q=q.where('checkIn','>=',dayStartISO(from));
@@ -2418,23 +2596,23 @@ async function renderRec() {
       else recs=recs.filter(r=>r.wId===wfv);
     }
     recs=recs.slice(0,100);
-    // 요약 통계
+    // 요약
     if(recs.length) {
       const totalHrs=recs.filter(r=>r.checkOut).reduce((a,r)=>{const ms=new Date(r.checkOut)-new Date(r.checkIn);return a+ms/3600000;},0);
       const doneT=recs.reduce((a,r)=>a+tkStat(r).d,0);
       const allT=recs.reduce((a,r)=>a+tkStat(r).t,0);
       const abnR=recs.filter(r=>r.gpsStatus==='out'||r.gpsStatus==='none').length;
-      sum.innerHTML=`<div class="sr" style="grid-template-columns:repeat(3,1fr)">
-        <div class="sbox"><div class="snum" style="color:var(--ok);font-size:16px">${recs.length}</div><div class="slbl">총 기록</div></div>
-        <div class="sbox"><div class="snum" style="color:var(--Y);font-size:16px">${totalHrs.toFixed(1)}h</div><div class="slbl">총 근무</div></div>
-        ${allT?`<div class="sbox"><div class="snum" style="color:var(--B);font-size:16px">${Math.round(doneT/allT*100)}%</div><div class="slbl">업무완료율</div></div>`
-              :`<div class="sbox"><div class="snum" style="color:${abnR?'var(--ng)':'var(--muted)'};font-size:16px">${abnR}</div><div class="slbl">이상 근태</div></div>`}
+      sum.innerHTML=`<div class="sr sr3">
+        <div class="sbox"><div class="snum">${recs.length}</div><div class="slbl">총 기록</div></div>
+        <div class="sbox"><div class="snum">${totalHrs.toFixed(1)}h</div><div class="slbl">총 근무</div></div>
+        ${allT?`<div class="sbox"><div class="snum">${Math.round(doneT/allT*100)}%</div><div class="slbl">업무완료율</div></div>`
+              :`<div class="sbox"><div class="snum" style="color:${abnR?'var(--ng)':'var(--dim)'}">${abnR}</div><div class="slbl">이상 근태</div></div>`}
       </div>`;
     } else sum.innerHTML='';
-    if(!recs.length) { el.innerHTML='<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">해당 조건의 기록 없음</div></div>'; return; }
+    if(!recs.length) { lastRecs=[]; el.innerHTML='<div class="empty"><div class="empty-text">해당 조건의 기록 없음</div></div>'; return; }
     lastRecs=recs;
     el.innerHTML=recListHTML(recs);
-  } catch(e) { el.innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-text">데이터 로드 실패<br>'+e.message+'</div></div>'; }
+  } catch(e) { el.innerHTML='<div class="empty"><div class="empty-text">데이터 로드 실패<br>'+esc(e.message)+'</div></div>'; }
 }
 async function openRec(id) {
   let r=cachedRecords.find(x=>x.id===id);
@@ -2443,31 +2621,32 @@ async function openRec(id) {
   }
   if(!r) return;
   const tk=tkStat(r);
-  let h=`
-    <div class="dr"><div class="dico">👤</div><div><div class="dlb">근로자</div><div class="dvl">${r.wName}</div></div></div>
-    <div class="dr"><div class="dico">🏥</div><div><div class="dlb">사업장</div><div class="dvl">${r.siteName}${r.duty?' · '+r.duty:''}</div></div></div>
-    <div class="dr"><div class="dico">🟢</div><div><div class="dlb">체크인</div><div class="dvl" style="color:var(--ok)">${fmtDT(r.checkIn)}</div></div></div>
-    ${r.checkInLat?`<div class="dr"><div class="dico">📍</div><div><div class="dlb">체크인 위치${r.gpsStatus==='out'?` <span style="color:var(--ng)">⚠️ 현장 밖${r.checkInDist?' ('+r.checkInDist+'m)':''}</span>`:r.gpsStatus==='none'?' <span style="color:var(--warn)">GPS 미확인</span>':' <span style="color:var(--ok)">✓ 현장 내</span>'}</div><div class="dvl" style="font-family:var(--mono);font-size:12px">${(+r.checkInLat).toFixed(5)}, ${(+r.checkInLng).toFixed(5)}</div></div></div>`:`<div class="dr"><div class="dico">📍</div><div><div class="dlb">체크인 위치</div><div class="dvl" style="color:var(--warn)">GPS 미확인</div></div></div>`}
-    ${r.checkOut?`<div class="dr"><div class="dico">🔴</div><div><div class="dlb">체크아웃</div><div class="dvl" style="color:var(--O)">${fmtDT(r.checkOut)}</div></div></div>`:''}
-    ${r.checkOut?`<div class="dr"><div class="dico">⏱</div><div><div class="dlb">총 근무시간</div><div class="dvl">${elapsedB(r.checkIn,r.checkOut)}</div></div></div>`:''}`;
+  const row=(l,v)=>`<div class="dr"><div><div class="dlb">${l}</div><div class="dvl">${v}</div></div></div>`;
+  const loc=r.gpsStatus==='out'?`<span class="tag tng2">현장 밖${r.checkInDist?' '+r.checkInDist+'m':''}</span>`:r.gpsStatus==='none'?'<span class="tag twa2">GPS 미확인</span>':'<span class="tag tok">현장 내</span>';
+  let h=row('근로자',esc(r.wName||''))
+    +row('사업장',esc(r.siteName||'')+(r.duty?' · '+esc(r.duty):''))
+    +row('출근',fmtDT(r.checkIn))
+    +row('출근 위치',r.checkInLat?`${loc} <span class="dv-s">${(+r.checkInLat).toFixed(5)}, ${(+r.checkInLng).toFixed(5)}</span>`:'<span class="tag twa2">GPS 미확인</span>')
+    +(r.checkOut?row('퇴근',fmtDT(r.checkOut))+row('근무 시간',elapsedB(r.checkIn,r.checkOut)):'');
   if((r.taskLabels||[]).length) {
     if(tk.on) {
-      h+=`<div class="divider"></div><div class="ct" style="margin-bottom:9px">업무 체크리스트 (${tk.d}/${tk.t})</div>`;
-      r.taskLabels.forEach((t,i)=>{const ok=(r.tasks||{})[i], tm=(r.taskTimes||{})[i];h+=`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)"><span>${ok?'✅':'⬜'}</span><span style="font-size:13px;flex:1;${!ok?'color:var(--ng)':''}">${esc(t)}</span>${ok&&tm?`<span class="tt">${fmtT(tm)}</span>`:''}</div>`;});
+      h+=`<div class="dsec">업무 체크리스트 (${tk.d}/${tk.t})</div>`;
+      r.taskLabels.forEach((t,i)=>{const ok=(r.tasks||{})[i], tm=(r.taskTimes||{})[i];h+=`<div class="ck-r ${ok?'ok':'no'}"><i>${ok?ic('check',14,3):''}</i><span>${esc(t)}</span>${ok&&tm?`<span class="tt">${fmtT(tm)}</span>`:(ok?'':'<span class="tt">미완료</span>')}</div>`;});
     } else {
       // 업무 체크를 쓰지 않는 사업장: 안내 항목으로만 표시
-      h+=`<div class="divider"></div><div class="ct" style="margin-bottom:9px">업무 항목</div>`;
-      r.taskLabels.forEach(t=>{h+=`<div style="font-size:13px;padding:5px 0;border-bottom:1px solid var(--border);color:var(--muted)">• ${esc(t)}</div>`;});
+      h+=`<div class="dsec">업무 항목</div>`;
+      r.taskLabels.forEach(t=>{h+=`<div class="ck-r inf"><span>${esc(t)}</span></div>`;});
     }
   }
   const bP=r.photosB||[], aP=r.photosA||[];
+  const pg=a=>`<div class="pgrid">${a.map(s=>`<div class="pslot" data-src="${esc(s)}" onclick="viewPhoto(this.dataset.src)"><img src="${esc(s)}"></div>`).join('')}</div>`;
   if(bP.length||aP.length) {
-    h+=`<div class="divider"></div><div class="ct" style="margin-bottom:8px">현장 사진</div>`;
-    if(bP.length) h+=`<div style="font-size:11px;color:var(--B);font-family:var(--mono);margin-bottom:5px">🌅 업무 시작 전</div><div class="pgrid" style="margin-bottom:11px">${bP.map(s=>`<div class="pslot" onclick="viewPhoto('${s}')"><img src="${s}"></div>`).join('')}</div>`;
-    if(aP.length) h+=`<div style="font-size:11px;color:var(--B);font-family:var(--mono);margin-bottom:5px">🌆 업무 마감 후</div><div class="pgrid">${aP.map(s=>`<div class="pslot" onclick="viewPhoto('${s}')"><img src="${s}"></div>`).join('')}</div>`;
+    h+=`<div class="dsec">현장 사진</div>`;
+    if(bP.length) h+=`<div class="dsub">업무 시작 전</div>${pg(bP)}`;
+    if(aP.length) h+=`<div class="dsub"${bP.length?' style="margin-top:12px"':''}>업무 마감 후</div>${pg(aP)}`;
   }
-  if(r.memo) h+=`<div class="divider"></div><div class="ct" style="margin-bottom:6px">특이사항</div><div style="font-size:13px;color:var(--muted);background:var(--bg);padding:9px;border-radius:var(--r3);line-height:1.6">${r.memo}</div>`;
-  h+=`<div class="divider"></div><button class="btn bd bsm" onclick="delRec('${r.id}')">🗑 삭제</button>`;
+  if(r.memo) h+=`<div class="dsec">특이사항</div><div class="memo-b">${esc(r.memo)}</div>`;
+  h+=`<div class="divider"></div><button class="btn bq dng bsm" onclick="delRec('${r.id}')">삭제</button>`;
   document.getElementById('rec-detail').innerHTML=h;
   om('m-rec');
 }
@@ -2506,10 +2685,10 @@ function addDutyField(name='',tasks='') {
   const idx=wrap.children.length;
   const div=document.createElement('div');
   div.className='duty-field';
-  div.style.cssText='background:var(--bg);border:1px solid var(--border);border-radius:var(--r3);padding:10px;margin-bottom:7px';
+  div.style.cssText='background:var(--s2);border:1px solid var(--border);border-radius:var(--r3);padding:10px;margin-bottom:7px';
   div.innerHTML=`<div style="display:flex;gap:7px;margin-bottom:7px;align-items:center">
     <input class="fi duty-name" value="${name}" placeholder="직무명 (예: 미화, 시설, 보안)" style="flex:1">
-    <button class="btn bd bsm" onclick="this.closest('.duty-field').remove()" type="button">삭제</button>
+    <button class="btn bq dng bsm" onclick="this.closest('.duty-field').remove()" type="button">삭제</button>
   </div>
   <textarea class="fta duty-tasks" placeholder="업무 항목 (줄바꿈으로 구분)&#10;바닥 청소&#10;쓰레기 수거" style="min-height:80px">${tasks}</textarea>`;
   wrap.appendChild(div);
@@ -2607,25 +2786,53 @@ async function saveSite() {
     cm('m-site'); renderSites(); setupASel(); applyReqTabs(); startReqLive(); toast(eid?'수정됨':'사업장 추가됨','ok');
   } catch(e) { toast('저장 실패: '+e.message,'ng'); }
 }
+// ── 목록 정렬 (사업장 · 근로자) ──
+let siteSort='name', workerSort='name';
+// 가나다순: 영문·숫자로 시작하는 이름이 먼저, 그다음 한글 (숫자는 크기순)
+const nameCol=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
+const koCmp=(a,b)=>nameCol.compare(String(a||''),String(b||''));
+function setSort(kind,k) { if(kind==='site') { siteSort=k; renderSites(); } else { workerSort=k; renderWorkers(); } }
+function sortBtns(kind,cur,opts) { return '<span>정렬</span>'+opts.map(([k,t])=>`<button type="button" class="${cur===k?'on':''}" onclick="setSort('${kind}','${k}')">${t}</button>`).join(''); }
+function shareSiteAdmin(id) { const s=cachedSites.find(x=>x.id===id); if(s&&s.adminPin) shareSiteAdminLink(s.name,s.adminPin); }
 function renderSites() {
-  const el=document.getElementById('sites-list');
-  if(!cachedSites.length) { el.innerHTML='<div class="empty"><div class="empty-icon">🏥</div><div class="empty-text">등록된 사업장 없음</div></div>'; return; }
-  el.innerHTML=cachedSites.map(s=>{
-    const duties=getSiteDuties(s);
-    const totalTasks=duties.reduce((a,d)=>(d.tasks||'').split('\n').filter(t=>t.trim()).length+a,0);
-    const workers=cachedWorkers.filter(w=>getWorkerSites(w).includes(s.id));
-    return`<div class="site-card">
-      <div class="sch"><div><div class="scn">${s.name}</div><div class="scm">${s.address||'주소 미설정'}</div></div>
-        <div style="display:flex;gap:5px"><button class="btn bo bsm" onclick="openSite('${s.id}')">수정</button><button class="btn bd bsm" onclick="delSite('${s.id}')">삭제</button></div></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:7px">
-        <span>📍 반경 ${s.rad||100}m</span><span>👥 ${workers.length}명</span><span>✅ ${totalTasks}개 업무</span><span>${s.lat?'🛰 GPS 설정됨':'⚠️ GPS 미설정'}</span>${s.taskCheck?'<span>☑️ 업무 체크 사용</span>':''}${s.adminPin?'<span>🔑 관리자 PIN 설정됨</span>':''}
-      </div>
-      ${duties.length?duties.map(d=>{
-        const tc=(d.tasks||'').split('\n').filter(t=>t.trim());
-        return`<div style="margin-bottom:5px"><span class="tag tbl">${d.name}</span><span style="font-size:11px;color:var(--muted)">${tc.length}개 업무</span></div>`;
-      }).join(''):''}
-      ${s.adminPin?`<button class="btn bi bsm bfw" style="margin-top:5px" onclick="shareSiteAdminLink('${s.name}','${s.adminPin}')">📩 관리자 링크 공유</button>`:''}
-      ${(s.clientUsers||[]).map((u,i)=>`<button class="btn bo bsm bfw" style="margin-top:5px" onclick="shareClientLink('${s.id}',${i})">🏥 고객사 링크 보내기 · ${esc(u.name)}</button>`).join('')}
+  const el=document.getElementById('sites-list'), sb=document.getElementById('as-search'), cnt=document.getElementById('as-count');
+  document.getElementById('as-sort').innerHTML=sortBtns('site',siteSort,[['name','가나다'],['workers','근로자 수']]);
+  if(!cachedSites.length) { cnt.textContent=''; el.innerHTML='<div class="empty"><div class="empty-text">등록된 사업장 없음</div></div>'; return; }
+  const q=sb.value.trim().toLowerCase();
+  const rows=cachedSites.map(s=>{
+    const duties=getSiteDuties(s).map(d=>({name:d.name,n:(d.tasks||'').split('\n').filter(t=>t.trim()).length}));
+    return {s,duties,total:duties.reduce((a,d)=>a+d.n,0),workers:cachedWorkers.filter(w=>getWorkerSites(w).includes(s.id)).length};
+  }).filter(x=>!q||String(x.s.name||'').toLowerCase().includes(q)||String(x.s.address||'').toLowerCase().includes(q));
+  rows.sort((a,b)=>siteSort==='workers'?(b.workers-a.workers)||koCmp(a.s.name,b.s.name):koCmp(a.s.name,b.s.name));
+  cnt.textContent=q?`${rows.length}곳 / 전체 ${cachedSites.length}곳`:`전체 ${cachedSites.length}곳`;
+  if(!rows.length) { el.innerHTML='<div class="empty"><div class="empty-text">일치하는 사업장이 없습니다</div></div>'; return; }
+  const dutyTags=x=>x.duties.map(d=>`<span class="tag tac">${esc(d.name)} ${d.n}</span>`).join('')+(x.s.taskCheck?'<span class="tag tok">업무 체크 사용</span>':'');
+  const edit=s=>`<button class="btn bq bsm" onclick="openSite('${s.id}')">수정</button><button class="btn bq dng bsm" onclick="delSite('${s.id}')">삭제</button>`;
+  if(isDesk()) {
+    // PC: 표(나열식)
+    const links=s=>(s.adminPin?`<button class="btn bq bsm" title="사업장 관리자 링크 공유" onclick="shareSiteAdmin('${s.id}')">관리자</button>`:'')
+      +(s.clientUsers||[]).map((u,i)=>`<button class="btn bq bsm" title="고객사 링크 보내기" onclick="shareClientLink('${s.id}',${i})">고객사 · ${esc(u.name)}</button>`).join('');
+    el.innerHTML=`<div class="rtw"><table class="rtable lst stk"><thead><tr><th class="num">#</th><th>사업장</th><th>직무 · 업무</th><th class="r">근로자</th><th>출근 인정</th><th class="c-lo">담당 매니저</th><th>링크 보내기</th><th></th></tr></thead><tbody>`
+      +rows.map((x,i)=>{const s=x.s; return `<tr class="st-row"><td class="num">${i+1}</td>
+        <td class="nm"><b>${esc(s.name)}</b><small>${esc(s.address||'주소 미설정')}</small></td>
+        <td><div class="tags">${dutyTags(x)||'<span class="mut">-</span>'}</div></td>
+        <td class="mono r">${x.workers}명</td>
+        <td>${s.lat?`<span class="mono">반경 ${s.rad||100}m</span>`:'<span class="tag twa">GPS 미설정</span>'}</td>
+        <td class="c-lo">${s.mgrName?esc(s.mgrName):'<span class="mut">-</span>'}</td>
+        <td class="lk"><div class="tags">${links(s)||'<span class="mut">-</span>'}</div></td>
+        <td><div class="acts">${edit(s)}</div></td></tr>`;}).join('')
+      +'</tbody></table></div>';
+    return;
+  }
+  el.innerHTML=rows.map(x=>{const s=x.s;
+    const links=(s.adminPin?`<button class="btn bq bsm bfw" onclick="shareSiteAdmin('${s.id}')">관리자 링크 공유</button>`:'')
+      +(s.clientUsers||[]).map((u,i)=>`<button class="btn bq bsm bfw" onclick="shareClientLink('${s.id}',${i})">고객사 링크 보내기 · ${esc(u.name)}</button>`).join('');
+    return `<div class="site-card">
+      <div class="sch"><div style="min-width:0"><div class="scn">${esc(s.name)}</div><div class="scm">${esc(s.address||'주소 미설정')}</div></div>
+        <div class="acts">${edit(s)}</div></div>
+      <div class="sc-meta"><span>근로자 ${x.workers}명</span><span>출근 반경 ${s.rad||100}m</span><span>업무 ${x.total}개</span>${s.lat?'':'<span class="w">GPS 미설정</span>'}${s.adminPin?'<span>관리자 PIN 설정됨</span>':''}</div>
+      ${dutyTags(x)?`<div class="tags">${dutyTags(x)}</div>`:''}
+      ${links?`<div class="sc-acts">${links}</div>`:''}
     </div>`;
   }).join('');
 }
@@ -2639,19 +2846,16 @@ async function delSite(id) {
 function renderPartners() {
   const el=document.getElementById('partners-list');
   if(!el) return;
-  if(!cachedPartners.length) { el.innerHTML='<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px">등록된 협력사 없음</div>'; return; }
+  if(!cachedPartners.length) { el.innerHTML='<div class="hint" style="margin:0 0 4px">등록된 협력사 없음</div>'; return; }
   el.innerHTML=cachedPartners.map(p=>{
     const names=(p.siteIds||[]).map(id=>cachedSites.find(s=>s.id===id)?.name).filter(n=>n);
-    return`<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r3);padding:10px 12px;margin-bottom:6px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-        <span style="font-size:13px;font-weight:700">🤝 ${p.name}</span>
-        <div style="display:flex;gap:5px">
-          <button class="btn bi bsm" onclick="sharePartnerLink('${p.id}')" title="링크 보내기">📩</button>
-          <button class="btn bo bsm" onclick="openPartner('${p.id}')">수정</button>
-          <button class="btn bd bsm" onclick="delPartner('${p.id}')">삭제</button>
-        </div>
+    return `<div class="pt-row">
+      <div class="pt-t"><b>${esc(p.name)}</b><small>${names.length?esc(names.join(' · ')):'담당 사업장 없음'}</small></div>
+      <div class="acts">
+        <button class="btn bq bsm" onclick="sharePartnerLink('${p.id}')">링크</button>
+        <button class="btn bq bsm" onclick="openPartner('${p.id}')">수정</button>
+        <button class="btn bq dng bsm" onclick="delPartner('${p.id}')">삭제</button>
       </div>
-      <div style="font-size:11px;color:var(--muted);line-height:1.5">${names.length?names.join(' · '):'담당 사업장 없음'}</div>
     </div>`;
   }).join('');
 }
@@ -2667,7 +2871,7 @@ function openPartner(id=null) {
       <input type="checkbox" class="p-site-cb" value="${s.id}"${selected.includes(s.id)?' checked':''} style="width:16px;height:16px;accent-color:var(--Y)">
       ${s.name}
     </label>`).join('')
-    :'<div style="font-size:12px;color:var(--muted);padding:4px">등록된 사업장 없음</div>';
+    :'<div style="font-size:13px;color:var(--muted);padding:4px">등록된 사업장 없음</div>';
   om('m-partner');
 }
 async function savePartner() {
@@ -2778,7 +2982,7 @@ function openWorker(id=null) {
       <input type="checkbox" class="w-site-cb" value="${s.id}"${selected.includes(s.id)?' checked':''} onchange="updateDutySelect()" style="width:16px;height:16px;accent-color:var(--Y)">
       ${s.name}
     </label>`).join('')
-    :'<div style="font-size:12px;color:var(--muted);padding:4px">등록된 사업장 없음</div>';
+    :'<div style="font-size:13px;color:var(--muted);padding:4px">등록된 사업장 없음</div>';
   updateDutySelect(w?.duty||'');
   om('m-worker');
 }
@@ -2819,29 +3023,42 @@ async function saveWorker() {
     cm('m-worker'); renderWorkers(); renderWList(); toast(eid?'수정됨':'근로자 추가됨','ok');
   } catch(e) { toast('저장 실패: '+e.message,'ng'); }
 }
+function shareWorker(id) { const w=cachedWorkers.find(x=>x.id===id); if(w) shareWorkerLink(w.id,w.name,w.pin); }
 function renderWorkers() {
   const el=document.getElementById('workers-list');
   const list=cachedWorkers.filter(w=>(adminSiteId||partnerScope)?getWorkerSites(w).some(id=>inAdminScope(id)):true);
   const sb=document.getElementById('aw-search'), cnt=document.getElementById('aw-count');
+  document.getElementById('aw-sort').innerHTML=sortBtns('worker',workerSort,[['name','가나다'],['site','사업장별']]);
   const many=list.length>WL_SHOW_ALL_MAX;
   if(!many) sb.value='';
-  sb.style.display=many?'':'none'; cnt.style.display=many?'':'none';
-  if(!list.length) { el.innerHTML='<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">등록된 근로자 없음</div></div>'; return; }
+  sb.style.display=many?'':'none';
+  if(!list.length) { cnt.textContent=''; el.innerHTML='<div class="empty"><div class="empty-text">등록된 근로자 없음</div></div>'; return; }
   const q=sb.value.trim();
-  const shown=!q?list:list.filter(w=>nameMatch(w.name,q)||getWorkerSites(w).some(id=>{const n=cachedSites.find(x=>x.id===id)?.name||'';return n.includes(q);}));
+  const sitesOf=w=>getWorkerSites(w).map(id=>cachedSites.find(x=>x.id===id)?.name).filter(n=>n);
+  let shown=!q?list:list.filter(w=>nameMatch(w.name,q)||sitesOf(w).some(n=>n.includes(q)));
   cnt.textContent=q?`${shown.length}명 / 전체 ${list.length}명`:`전체 ${list.length}명`;
   if(!shown.length) { el.innerHTML='<div class="empty"><div class="empty-text">일치하는 근로자가 없습니다</div></div>'; return; }
+  shown=[...shown].sort((a,b)=>workerSort==='site'?koCmp(sitesOf(a)[0]||'힣',sitesOf(b)[0]||'힣')||koCmp(a.name,b.name):koCmp(a.name,b.name));
+  const canEdit=!adminSiteId&&!partnerScope;
+  const edit=w=>canEdit?`<button class="btn bq bsm" onclick="openWorker('${w.id}')">수정</button><button class="btn bq dng bsm" onclick="delWorker('${w.id}')">삭제</button>`:'';
+  if(isDesk()) {
+    // PC: 표(나열식)
+    el.innerHTML=`<div class="rtw"><table class="rtable lst${canEdit?' stk':''}"><thead><tr><th class="num">#</th><th>이름</th><th>사업장</th><th class="c-lo">직무</th><th>번호 뒤 4자리</th><th>출퇴근 링크</th>${canEdit?'<th></th>':''}</tr></thead><tbody>`
+      +shown.map((w,i)=>{const sn=sitesOf(w); return `<tr class="wk-row"><td class="num">${i+1}</td><td><b>${esc(w.name)}</b></td>
+        <td class="wrap">${sn.length?esc(sn.join(', ')):'<span class="tag twa">사업장 미지정</span>'}</td>
+        <td class="mut c-lo">${w.duty?esc(w.duty):'전체'}</td>
+        <td class="mono">${w.tel4?esc(w.tel4):'<span class="tag twa">없음</span>'}</td>
+        <td><button class="btn bq bsm" onclick="shareWorker('${w.id}')">링크 보내기</button></td>
+        ${canEdit?`<td><div class="acts">${edit(w)}</div></td>`:''}</tr>`;}).join('')
+      +'</tbody></table></div>';
+    return;
+  }
   el.innerHTML=shown.map(w=>{
-    const i=list.indexOf(w);
-    const siteIds=getWorkerSites(w);
-    const siteNames=siteIds.map(id=>cachedSites.find(x=>x.id===id)?.name).filter(n=>n);
-    const siteLabel=siteNames.length>1?`${siteNames[0]} 외 ${siteNames.length-1}곳`:(siteNames[0]||'사업장 미지정');
-    const dutyLabel=w.duty?` · ${w.duty}`:'';
-    return`<div class="wr">
-      <div class="wa2" style="background:${wc(i)}">${ini(w.name)}</div>
-      <div class="wi2"><div class="wn2">${w.name}</div><div class="ws2" title="${siteNames.join(', ')}">${siteLabel}${dutyLabel}${w.tel4?'':' · <span style="color:var(--warn)">번호 뒤 4자리 없음</span>'}</div></div>
-      <button class="btn bi bsm" onclick="shareWorkerLink('${w.id}','${w.name}','${w.pin}')" title="링크 보내기">📩</button>
-      ${(!adminSiteId&&!partnerScope)?`<button class="btn bo bsm" onclick="openWorker('${w.id}')">수정</button><button class="btn bd bsm" onclick="delWorker('${w.id}')">삭제</button>`:''}
+    const sn=sitesOf(w);
+    const siteLabel=sn.length>1?`${sn[0]} 외 ${sn.length-1}곳`:(sn[0]||'사업장 미지정');
+    return `<div class="wr">
+      <div class="wi2"><div class="wn2">${esc(w.name)}</div><div class="ws2" title="${esc(sn.join(', '))}">${esc(siteLabel)}${w.duty?' · '+esc(w.duty):''}${w.tel4?'':' · <span class="w">번호 뒤 4자리 없음</span>'}</div></div>
+      <div class="acts"><button class="btn bq bsm" onclick="shareWorker('${w.id}')">링크</button>${edit(w)}</div>
     </div>`;
   }).join('');
 }
@@ -2909,7 +3126,7 @@ async function genMonthlyReport() {
   if(!monthVal) { toast('월을 선택하세요','wa'); return; }
   const siteId=document.getElementById('report-site').value;
   const el=document.getElementById('monthly-report');
-  el.innerHTML='<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px">생성 중...</div>';
+  el.innerHTML='<div class="hint" style="text-align:center">생성 중...</div>';
   try {
     const [year,month]=monthVal.split('-').map(Number);
     const from=`${year}-${String(month).padStart(2,'0')}-01`;
@@ -2918,7 +3135,7 @@ async function genMonthlyReport() {
     const snap=await C.records().where('checkIn','>=',dayStartISO(from)).where('checkIn','<=',dayEndISO(to)).orderBy('checkIn').get();
     let recs=snap.docs.map(d=>({id:d.id,...d.data()}));
     if(siteId) recs=recs.filter(r=>r.siteId===siteId);
-    if(!recs.length) { el.innerHTML='<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px">해당 월 기록 없음</div>'; return; }
+    if(!recs.length) { el.innerHTML='<div class="hint" style="text-align:center">해당 월 기록 없음</div>'; return; }
     // 근로자별 집계
     const workers={};
     recs.forEach(r=>{
@@ -2934,24 +3151,20 @@ async function genMonthlyReport() {
     const totalHrs=recs.filter(r=>r.checkOut).reduce((a,r)=>a+(new Date(r.checkOut)-new Date(r.checkIn))/3600000,0);
     const outTotal=recs.filter(r=>r.gpsStatus==='out').length;
     const siteName=siteId?cachedSites.find(s=>s.id===siteId)?.name:'전체 사업장';
-    el.innerHTML=`<div style="font-size:14px;font-weight:700;margin-bottom:8px">${year}년 ${month}월 · ${siteName}</div>
-      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-        <div style="flex:1;min-width:80px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r3);padding:8px;text-align:center">
-          <div style="font-size:16px;font-weight:700;color:var(--ok)">${recs.length}</div><div style="font-size:10px;color:var(--muted)">총 출근</div></div>
-        <div style="flex:1;min-width:80px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r3);padding:8px;text-align:center">
-          <div style="font-size:16px;font-weight:700;color:var(--Y)">${totalHrs.toFixed(1)}h</div><div style="font-size:10px;color:var(--muted)">총 근무</div></div>
-        <div style="flex:1;min-width:80px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r3);padding:8px;text-align:center">
-          <div style="font-size:16px;font-weight:700;color:var(--B)">${totalDays}</div><div style="font-size:10px;color:var(--muted)">근무일수</div></div>
-        <div style="flex:1;min-width:80px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r3);padding:8px;text-align:center">
-          <div style="font-size:16px;font-weight:700;color:${outTotal?'var(--ng)':'var(--ok)'}">${outTotal}</div><div style="font-size:10px;color:var(--muted)">현장 밖</div></div>
+    el.innerHTML=`<div class="dsec" style="margin-top:4px">${year}년 ${month}월 · ${esc(siteName||'')}</div>
+      <div class="sr sr4 mr-sum">
+        <div class="sbox"><div class="snum">${recs.length}</div><div class="slbl">총 출근</div></div>
+        <div class="sbox"><div class="snum">${totalHrs.toFixed(1)}h</div><div class="slbl">총 근무</div></div>
+        <div class="sbox"><div class="snum">${totalDays}</div><div class="slbl">근무일수</div></div>
+        <div class="sbox"><div class="snum" style="color:${outTotal?'var(--ng)':'var(--dim)'}">${outTotal}</div><div class="slbl">현장 밖</div></div>
       </div>
-      <div style="font-size:13px;font-weight:700;margin-bottom:6px">근로자별</div>
-      ${Object.entries(workers).map(([name,w])=>`<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r3);padding:8px 10px;margin-bottom:5px;font-size:12px;display:flex;justify-content:space-between;align-items:center">
-        <div><span style="font-weight:700">${name}</span><span style="color:var(--muted)"> · ${w.site}${w.duty?' · '+w.duty:''}</span></div>
-        <div style="display:flex;gap:10px;color:var(--muted)"><span>${w.days.size}일</span><span>${w.hours.toFixed(1)}h</span>${w.outCount?`<span style="color:var(--ng)">밖${w.outCount}</span>`:''}</div>
+      <div class="dsub">근로자별</div>
+      ${Object.entries(workers).map(([name,w])=>`<div class="pt-row">
+        <div class="pt-t"><b>${esc(name)}</b><small>${esc(w.site||'')}${w.duty?' · '+esc(w.duty):''}</small></div>
+        <div class="mr-n"><span>${w.days.size}일</span><span>${w.hours.toFixed(1)}h</span>${w.outCount?`<span class="ng">현장 밖 ${w.outCount}</span>`:''}</div>
       </div>`).join('')}
-      <button class="btn bo bfw" style="margin-top:10px" onclick="exportMonthlyCSV('${monthVal}','${siteId}')">📤 CSV 다운로드</button>`;
-  } catch(e) { el.innerHTML='<div style="color:var(--ng);font-size:12px">리포트 생성 실패</div>'; console.warn(e); }
+      <button class="btn bo bfw" style="margin-top:10px" onclick="exportMonthlyCSV('${monthVal}','${siteId}')">CSV 다운로드</button>`;
+  } catch(e) { el.innerHTML='<div class="hint" style="color:var(--ng)">리포트 생성 실패</div>'; console.warn(e); }
 }
 function exportMonthlyCSV(monthVal, siteId) {
   toast('CSV는 상단 데이터 내보내기에서 날짜 설정 후 이용하세요','wa');
@@ -2959,15 +3172,15 @@ function exportMonthlyCSV(monthVal, siteId) {
 
 function toggleCal() {
   const cv=document.getElementById('cal-view');
-  if(cv.style.display==='none') { cv.style.display='block'; renderCalendar(); document.getElementById('cal-toggle').textContent='📅 캘린더 닫기'; }
-  else { cv.style.display='none'; document.getElementById('cal-toggle').textContent='📅 출결 캘린더 보기'; }
+  if(cv.style.display==='none') { cv.style.display='block'; renderCalendar(); document.getElementById('cal-toggle').textContent='캘린더 닫기'; }
+  else { cv.style.display='none'; document.getElementById('cal-toggle').textContent='출결 캘린더 보기'; }
 }
 async function renderCalendar() {
   const cv=document.getElementById('cal-view');
   const sf=document.getElementById('rf-site')?.value;
   const fromVal=document.getElementById('rf-from')?.value;
-  if(!fromVal) { cv.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:10px">시작 날짜를 선택하세요</div>'; return; }
-  cv.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:10px">불러오는 중...</div>';
+  if(!fromVal) { cv.innerHTML='<div class="hint" style="text-align:center;margin:0">시작 날짜를 선택하세요</div>'; return; }
+  cv.innerHTML='<div class="hint" style="text-align:center;margin:0">불러오는 중...</div>';
   const dt=new Date(fromVal);
   const year=dt.getFullYear(), month=dt.getMonth();
   const firstDay=new Date(year,month,1).getDay();
@@ -2976,7 +3189,7 @@ async function renderCalendar() {
     const from=`${year}-${String(month+1).padStart(2,'0')}-01`;
     const to=`${year}-${String(month+1).padStart(2,'0')}-${lastDate}`;
     const snap=await C.records().where('checkIn','>=',dayStartISO(from)).where('checkIn','<=',dayEndISO(to)).orderBy('checkIn').get();
-    let recs=snap.docs.map(d=>({id:d.id,...d.data()}));
+    let recs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>inAdminScope(r.siteId));
     if(sf) recs=recs.filter(r=>r.siteId===sf);
     const byDate={};
     recs.forEach(r=>{
@@ -2984,26 +3197,18 @@ async function renderCalendar() {
       if(!byDate[day]) byDate[day]=[];
       byDate[day].push(r);
     });
-    const days=['일','월','화','수','목','금','토'];
-    let html=`<div style="font-size:13px;font-weight:700;margin-bottom:8px;text-align:center">${year}년 ${month+1}월</div>`;
-    html+=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:11px;text-align:center">`;
-    days.forEach((d,i)=>html+=`<div style="padding:4px;color:${i===0?'var(--ng)':i===6?'var(--B)':'var(--muted)'};font-weight:700">${d}</div>`);
+    let html=`<div class="cal-t">${year}년 ${month+1}월</div><div class="cal">`;
+    DAYS.forEach((d,i)=>html+=`<div class="cal-h${i===0?' sun':i===6?' sat':''}">${d}</div>`);
     for(let i=0;i<firstDay;i++) html+='<div></div>';
     for(let day=1;day<=lastDate;day++) {
       const workers=byDate[day]||[];
       const hasOut=workers.some(r=>r.gpsStatus==='out');
-      const bg=workers.length?hasOut?'rgba(244,63,94,.15)':'rgba(45,212,191,.1)':'transparent';
-      const border=workers.length?hasOut?'1px solid rgba(244,63,94,.3)':'1px solid rgba(45,212,191,.2)':'1px solid var(--border)';
       const dow=new Date(year,month,day).getDay();
-      const numColor=dow===0?'var(--ng)':dow===6?'var(--B)':'var(--text)';
-      html+=`<div style="padding:4px 2px;background:${bg};border:${border};border-radius:4px;min-height:36px">
-        <div style="font-weight:700;color:${numColor};font-size:12px">${day}</div>
-        ${workers.length?`<div style="font-size:9px;color:var(--ok)">${workers.length}명</div>`:''}
-      </div>`;
+      html+=`<div class="cal-d${workers.length?(hasOut?' out':' in'):''}${dow===0?' sun':dow===6?' sat':''}"><b>${day}</b>${workers.length?`<span>${workers.length}명</span>`:''}</div>`;
     }
-    html+='</div>';
+    html+='</div><div class="hint" style="margin:8px 0 0">출근 기록이 있는 날에 인원이 표시됩니다. 현장 밖 출근이 있는 날은 붉게 표시됩니다.</div>';
     cv.innerHTML=html;
-  } catch(e) { cv.innerHTML='<div style="color:var(--ng);font-size:12px">캘린더 로드 실패</div>'; }
+  } catch(e) { cv.innerHTML='<div class="hint" style="color:var(--ng);margin:0">캘린더 로드 실패</div>'; }
 }
 
 // ══════════════════════════════════════
@@ -3198,6 +3403,7 @@ function reqCardDk(r,o) {
 }
 function renderReqTab() {
   const el=document.getElementById('rq-list'), sel=document.getElementById('rq-site');
+  { const tt=document.getElementById('rq-title'); if(tt) tt.textContent=role==='admin'?'요청 기록':'고객 요청'; }
   const used=new Set(cachedReqs.map(r=>r.siteId));
   const mine=role==='worker'?getWorkerSites(cWorker).map(id=>cachedSites.find(s=>s.id===id)).filter(s=>s):adminScopeSites();
   const sites=mine.filter(s=>(s.clientUsers||[]).length||used.has(s.id));
@@ -3454,7 +3660,7 @@ function addAlertField(name='',phone='') {
   div.style.marginBottom='6px';
   div.innerHTML=`<input class="fi alert-name" placeholder="이름 (예: 박팀장)" maxlength="20" style="flex:1;min-width:0">
     <input class="fi alert-phone" placeholder="010-0000-0000" type="tel" inputmode="tel" maxlength="16" style="width:138px">
-    <button class="btn bd bsm" type="button" onclick="this.closest('.alert-field').remove()">삭제</button>`;
+    <button class="btn bq dng bsm" type="button" onclick="this.closest('.alert-field').remove()">삭제</button>`;
   div.querySelector('.alert-name').value=name;
   div.querySelector('.alert-phone').value=phone;
   document.getElementById('s-alerts').appendChild(div);
@@ -3462,7 +3668,7 @@ function addAlertField(name='',phone='') {
 async function loadSiteAlerts(id) {
   const box=document.getElementById('s-alerts'), hint=document.getElementById('s-alert-hint'), add=document.getElementById('s-alert-add');
   const base='고객 요청이 등록되면 이 번호의 카카오톡으로 알림이 갑니다 (예: 미화 팀장, 본사 담당자)';
-  box.innerHTML=''; hint.textContent=base; hint.style.color='var(--muted)'; add.disabled=false;
+  box.innerHTML=''; hint.textContent=base; hint.style.color=''; add.disabled=false;
   if(!id) { siteAlertState='ok'; return; }
   siteAlertState='loading'; add.disabled=true; hint.textContent='알림 번호 불러오는 중...';
   try {
@@ -3516,7 +3722,7 @@ function addClientField(name='',pin='') {
   div.style.marginBottom='6px';
   div.innerHTML=`<input class="fi client-name" placeholder="이름 (예: 김실장)" maxlength="20" style="flex:1">
     <input class="fi client-pin" placeholder="PIN 4자리" inputmode="numeric" maxlength="4" style="width:104px">
-    <button class="btn bd bsm" type="button" onclick="this.closest('.client-field').remove()">삭제</button>`;
+    <button class="btn bq dng bsm" type="button" onclick="this.closest('.client-field').remove()">삭제</button>`;
   div.querySelector('.client-name').value=name;
   div.querySelector('.client-pin').value=pin;
   document.getElementById('s-clients').appendChild(div);
