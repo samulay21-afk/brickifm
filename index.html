@@ -1209,6 +1209,8 @@ let liveUnsub=null; // firestore live listener
 // ══════════════════════════════════════
 // 관리자 전용 주소 (?admin): 근로자 찾기 없이 관리자 로그인만 보여줌
 const ADMIN_LINK=new URLSearchParams(location.search).has('admin');
+// 고객사 담당자 전용 페이지 주소 (v25부터 본 앱과 분리)
+const CLIENT_BASE='https://samulay21-afk.github.io/request/';
 // 들어가기 첫 화면: 관리자 전용 주소 → 관리자 / 마지막에 관리자로 들어온 기기 → 관리자 / 근로자로 들어온 적 있는 기기 → 근로자 / 협력사로 들어온 적 있는 기기 → 관리자 / PC 첫 접속 → 관리자 / 그 외 → 근로자
 function startRole() {
   if(ADMIN_LINK) return 'admin';
@@ -1221,8 +1223,8 @@ function startRole() {
 }
 window.onload = async () => {
   setSyncDot('off');
-  // 고객사 전용 링크(?c=사업장ID): 해당 사업장 정보만 불러오고 위치 권한은 요청하지 않음
-  if (new URLSearchParams(location.search).get('c')) { initClientEntry(); return; }
+  // 예전 고객사 링크(?c=사업장ID)로 들어오면 담당자 전용 페이지로 넘김 (본 앱에서는 고객사 화면을 열지 않음)
+  { const c=new URLSearchParams(location.search).get('c'); if(c) { location.replace(CLIENT_BASE+'?c='+encodeURIComponent(c)); return; } }
   try {
     // load admin PIN from Firestore
     const cfgDoc = await C.config().doc('settings').get();
@@ -3522,8 +3524,7 @@ function addClientField(name='',pin='') {
 function shareClientLink(siteId,idx) {
   const s=cachedSites.find(x=>x.id===siteId), u=s&&(s.clientUsers||[])[idx];
   if(!u) return;
-  const base=location.href.replace(/\/[^\/]*(\?.*)?$/,'');
-  const msg=`[BRICK IFM] ${s.name} 전용 페이지\n\n${u.name}님, 미화·세탁 관련 요청과 처리 결과를 아래 주소에서 확인하실 수 있습니다.\n\n👉 ${base}/index.html?c=${s.id}\n접속 PIN: ${u.pin}\n\n· 요청 등록 → 담당자 확인 → 처리 완료까지 실시간으로 표시됩니다\n· 한 번 로그인하면 다음부터는 주소만 열면 됩니다${s.mgrName||s.mgrPhone?`\n· 담당 매니저: ${[s.mgrName,s.mgrPhone].filter(x=>x).join(' ')}`:''}`;
+  const msg=`[BRICK IFM] ${s.name} 전용 페이지\n\n${u.name}님, 미화·세탁 관련 요청과 처리 결과를 아래 주소에서 확인하실 수 있습니다.\n\n👉 ${CLIENT_BASE}?c=${s.id}\n접속 PIN: ${u.pin}\n\n· 요청 등록 → 담당자 확인 → 처리 완료까지 실시간으로 표시됩니다\n· 한 번 로그인하면 다음부터는 주소만 열면 됩니다${s.mgrName||s.mgrPhone?`\n· 담당 매니저: ${[s.mgrName,s.mgrPhone].filter(x=>x).join(' ')}`:''}`;
   if(navigator.share) { navigator.share({title:`${s.name} 전용 페이지`,text:msg}).catch(()=>{}); }
   else {
     navigator.clipboard.writeText(msg).then(()=>toast('고객사 링크+PIN 복사됨!','ok')).catch(()=>{
