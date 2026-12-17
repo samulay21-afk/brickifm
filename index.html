@@ -1439,8 +1439,14 @@ async function loadData() {
     cachedWorkers=cWorker?[cWorker]:[]; cachedPartners=[];
     try { localStorage.setItem('mySites',JSON.stringify(cachedSites)); } catch(e) {}
   } else {
-    const [ss, ws] = await Promise.all([C.sites().orderBy('name').get(), C.workers().orderBy('name').get()]);
-    cachedSites=rows(ss); cachedWorkers=rows(ws); cachedPartners=[];
+    // 협력사 관리자: 담당 사업장과 그 소속 근로자만 읽는다 (v28)
+    const ids=(partnerScope&&partnerScope.siteIds)||[];
+    const byName=(a,b)=>{ const x=String(a.name||''), y=String(b.name||''); return x<y?-1:x>y?1:0; };
+    const sd=await Promise.all(ids.map(id=>C.sites().doc(id).get()));
+    cachedSites=sd.filter(d=>d.exists).map(d=>({id:d.id,...d.data()})).sort(byName);
+    const wp=await Promise.all(chunk10(ids).flatMap(c=>[C.workers().where('siteIds','array-contains-any',c).get(), C.workers().where('siteId','in',c).get()]));
+    const wm=new Map(); wp.forEach(s=>s.docs.forEach(d=>wm.set(d.id,{id:d.id,...d.data()})));
+    cachedWorkers=[...wm.values()].sort(byName); cachedPartners=[];
   }
 }
 function readBoot() { try { const b=JSON.parse(localStorage.getItem('bootInfo')||'null'); if(b&&typeof b==='object') bootInfo={...bootInfo,...b}; } catch(e) {} }
@@ -1463,6 +1469,33 @@ const C = {
   requests:  () => db.collection('requests'),
   siteAlerts:() => db.collection('siteAlerts'),
 };
+// ── v28 · 범위 조회 (B단계 규칙) ──
+// 본사가 아닌 역할은 자기 범위의 사업장 자료만 읽을 수 있고, 규칙은 조회 조건을 보고 판정한다.
+// 그래서 사업장 묶음(siteId in […]) 조건을 붙여 읽는다. 묶음은 10곳씩 나눠 읽어 합친다.
+const chunk10=a=>{ const o=[]; for(let i=0;i<a.length;i+=10) o.push(a.slice(i,i+10)); return o; };
+async function getBySites(col, ids, extra) {
+  const parts=await Promise.all(chunk10(ids||[]).map(c=>{ let q=col().where('siteId','in',c); if(extra) q=extra(q); return q.get(); }));
+  const m=new Map(); parts.forEach(s=>s.docs.forEach(d=>m.set(d.id,d)));
+  return { docs:[...m.values()] };
+}
+// 실시간 구독: 묶음별 결과를 합쳐 cb({docs}) 로 넘긴다. 돌려주는 함수를 부르면 구독이 끝난다.
+function liveBySites(col, ids, cb, onErr, extra) {
+  const parts=chunk10(ids||[]), res=parts.map(()=>null), uns=[];
+  if(!parts.length) { cb({docs:[]}); return ()=>{}; }
+  parts.forEach((c,i)=>{
+    let q=col().where('siteId','in',c); if(extra) q=extra(q);
+    uns.push(q.onSnapshot(s=>{ res[i]=s.docs; if(res.every(x=>x)) cb({docs:[].concat(...res)}); }, onErr));
+  });
+  return ()=>uns.forEach(u=>{ try { u(); } catch(e) {} });
+}
+// 기간으로 기록 읽기 (출근 시각 오름차순). 협력사 관리자는 담당 사업장 조건으로 읽고 기간은 화면에서 거른다.
+async function recsInRange(from,to) {
+  if(!partnerScope) return C.records().where('checkIn','>=',dayStartISO(from)).where('checkIn','<=',dayEndISO(to)).orderBy('checkIn').get();
+  const a=dayStartISO(from), b=dayEndISO(to);
+  const docs=(await getBySites(C.records, partnerScope.siteIds)).docs.filter(d=>{ const c=d.data().checkIn; return c&&c>=a&&c<=b; });
+  docs.sort((x,y)=>String(x.data().checkIn).localeCompare(String(y.data().checkIn)));
+  return { docs };
+}
 
 // ══════════════════════════════════════
 // STATE
@@ -2630,17 +2663,30 @@ function startLiveAH() {
   if(liveSessionsUnsub) { liveSessionsUnsub(); liveSessionsUnsub=null; }
   // 오늘 기록만 구독 (전체 구독 시 데이터 증가에 따라 성능·비용 문제)
   const todayStr=dayStartISO(ld());
-  liveUnsub = C.records().where('checkIn','>=',todayStr)
-    .onSnapshot(snap=>{
-      cachedRecords = snap.docs.map(d=>({id:d.id,...d.data()}));
-      renderAH();
-    }, err=>console.warn('live err',err));
-  liveSessionsUnsub = C.sessions()
-    .onSnapshot(snap=>{
-      cachedLiveSessions = snap.docs.map(d=>({id:d.id,...d.data()}));
-      autoCheckoutExpired(); // 24시간 초과 세션 자동 처리
-      renderAH();
-    }, err=>console.warn('sess live err',err));
+  const onRecs=snap=>{
+    cachedRecords = snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.checkIn&&r.checkIn>=todayStr);
+    renderAH();
+  };
+  const onSess=snap=>{
+    cachedLiveSessions = snap.docs.map(d=>({id:d.id,...d.data()}));
+    autoCheckoutExpired(); // 24시간 초과 세션 자동 처리
+    renderAH();
+  };
+  if(partnerScope) {
+    // 협력사 관리자: 담당 사업장 조건을 붙여 구독 (v28). 오늘 기록은 출근한 날짜(day)로 좁힌다
+    const ids=partnerScope.siteIds||[];
+    let fb=false;
+    let cur=liveBySites(C.records, ids, onRecs, err=>{
+      console.warn('live err',err);
+      // 색인 문제로 거절되면 날짜 조건 없이 다시 구독하고 화면에서 오늘 것만 고른다
+      if(err&&err.code==='failed-precondition'&&!fb) { fb=true; cur(); cur=liveBySites(C.records, ids, onRecs, e=>console.warn('live err',e)); }
+    }, q=>q.where('day','==',ld()));
+    liveUnsub=()=>cur();
+    liveSessionsUnsub=liveBySites(C.sessions, ids, onSess, err=>console.warn('sess live err',err));
+    return;
+  }
+  liveUnsub = C.records().where('checkIn','>=',todayStr).onSnapshot(onRecs, err=>console.warn('live err',err));
+  liveSessionsUnsub = C.sessions().onSnapshot(onSess, err=>console.warn('sess live err',err));
 }
 // 24시간 초과 세션 자동 체크아웃
 async function autoCheckoutExpired() {
@@ -2834,10 +2880,16 @@ async function renderRec() {
   const sum=document.getElementById('rec-summary');
   el.innerHTML='<div class="empty"><div class="empty-text">불러오는 중...</div></div>';
   try {
-    let q=C.records().orderBy('checkIn','desc');
-    if(from) q=q.where('checkIn','>=',dayStartISO(from));
-    const snap=await q.get();
-    let recs=snap.docs.map(d=>({id:d.id,...d.data()}));
+    let recs;
+    if(partnerScope) {
+      // 협력사 관리자: 담당 사업장 조건으로 읽고 기간 · 정렬은 화면에서 처리 (v28)
+      recs=(await getBySites(C.records, partnerScope.siteIds)).docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.checkIn&&(!from||r.checkIn>=dayStartISO(from)));
+      recs.sort((a,b)=>String(b.checkIn).localeCompare(String(a.checkIn)));
+    } else {
+      let q=C.records().orderBy('checkIn','desc');
+      if(from) q=q.where('checkIn','>=',dayStartISO(from));
+      recs=(await q.get()).docs.map(d=>({id:d.id,...d.data()}));
+    }
     if(to) recs=recs.filter(r=>r.checkIn&&ld(r.checkIn)<=to);
     recs=recs.filter(r=>inAdminScope(r.siteId));
     if(sf) recs=recs.filter(r=>r.siteId===sf);
@@ -3324,8 +3376,11 @@ async function exportCSV() {
   try {
     const from=document.getElementById('csv-from')?.value;
     const to=document.getElementById('csv-to')?.value;
-    const snap=await C.records().orderBy('checkIn','desc').get();
-    let recs=snap.docs.map(d=>({id:d.id,...d.data()}));
+    let recs;
+    if(partnerScope) {
+      recs=(await getBySites(C.records, partnerScope.siteIds)).docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.checkIn);
+      recs.sort((a,b)=>String(b.checkIn).localeCompare(String(a.checkIn)));
+    } else recs=(await C.records().orderBy('checkIn','desc').get()).docs.map(d=>({id:d.id,...d.data()}));
     if(from) recs=recs.filter(r=>r.checkIn&&ld(r.checkIn)>=from);
     if(to) recs=recs.filter(r=>r.checkIn&&ld(r.checkIn)<=to);
     if(!recs.length) { toast('내보낼 기록 없음','wa'); return; }
@@ -3355,7 +3410,7 @@ async function genMonthlyReport() {
     const from=`${year}-${String(month).padStart(2,'0')}-01`;
     const last=new Date(year,month,0).getDate();
     const to=`${year}-${String(month).padStart(2,'0')}-${last}`;
-    const snap=await C.records().where('checkIn','>=',dayStartISO(from)).where('checkIn','<=',dayEndISO(to)).orderBy('checkIn').get();
+    const snap=await recsInRange(from,to);
     let recs=snap.docs.map(d=>({id:d.id,...d.data()}));
     if(siteId) recs=recs.filter(r=>r.siteId===siteId);
     if(!recs.length) { el.innerHTML='<div class="hint" style="text-align:center">해당 월 기록 없음</div>'; return; }
@@ -3411,7 +3466,7 @@ async function renderCalendar() {
   try {
     const from=`${year}-${String(month+1).padStart(2,'0')}-01`;
     const to=`${year}-${String(month+1).padStart(2,'0')}-${lastDate}`;
-    const snap=await C.records().where('checkIn','>=',dayStartISO(from)).where('checkIn','<=',dayEndISO(to)).orderBy('checkIn').get();
+    const snap=await recsInRange(from,to);
     let recs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>inAdminScope(r.siteId));
     if(sf) recs=recs.filter(r=>r.siteId===sf);
     const byDate={};
@@ -3550,12 +3605,11 @@ function stopReqLive() { if(reqUnsub) { reqUnsub(); reqUnsub=null; } }
 function startReqLive() {
   stopReqLive(); reqSeen=null;
   if(role!=='client'&&!reqTabEnabled()) { cachedReqs=[]; updReqBadge(); return; }
-  // 고객사: 자기 사업장 건만 / 직원: 최근 60일 건 중 담당 범위
-  const q=role==='client'
-    ? C.requests().where('siteId','==',clientSite.id)
-    : C.requests().where('createdAt','>=',new Date(Date.now()-60*86400000).toISOString());
-  reqUnsub=q.onSnapshot(snap=>{
-    const list=snap.docs.map(d=>({id:d.id,...d.data()})).filter(reqInScope);
+  // 고객사: 자기 사업장 건만 / 본사 관리자: 최근 60일 전체 / 현장대리인 · 협력사 관리자: 범위 안 사업장의 최근 60일 (v28)
+  const since=new Date(Date.now()-60*86400000).toISOString();
+  const hqAll=role==='admin'&&!adminSiteId&&!partnerScope;
+  const onSnap=snap=>{
+    const list=snap.docs.map(d=>({id:d.id,...d.data()})).filter(reqInScope).filter(r=>role==='client'||hqAll||String(r.createdAt||'')>=since);
     list.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
     if(reqSeen) notifyReqChanges(list);
     reqSeen=new Map(list.map(r=>[r.id,r.status]));
@@ -3564,7 +3618,12 @@ function startReqLive() {
     if(document.getElementById('tp-rq').classList.contains('on')) renderReqTab();
     if(document.getElementById('tp-cq').classList.contains('on')) renderClientReq();
     if(openReqId&&document.getElementById('m-req').classList.contains('on')) renderReqDetail();
-  }, err=>console.warn('req live err',err));
+  };
+  const onErr=err=>console.warn('req live err',err);
+  if(role==='client') reqUnsub=C.requests().where('siteId','==',clientSite.id).onSnapshot(onSnap,onErr);
+  else if(hqAll) reqUnsub=C.requests().where('createdAt','>=',since).onSnapshot(onSnap,onErr);
+  // 현장대리인 · 협력사 관리자: 규칙이 사업장 조건을 요구한다
+  else reqUnsub=liveBySites(C.requests, reqSitesInScope().map(s=>s.id), onSnap, onErr);
 }
 function notifyReqChanges(list) {
   if(role==='client') {
