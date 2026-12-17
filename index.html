@@ -16,6 +16,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-functions-compat.js"></script>
 <style>
 :root{
   --bg:#0A0E1A;--s1:#111827;--s2:#1a2236;--s3:#212d44;
@@ -855,6 +857,19 @@ html.lt .dvl{font-size:15px;font-weight:600;display:flex;align-items:center;flex
 @media (min-width: 1600px) {
   html.lt.desk{zoom:1.1}
 }
+.kp.busy{opacity:.5;pointer-events:none}
+
+/* ── v27 · 현장대리인 ── */
+.ld-site{font-size:16px;font-weight:700;margin:20px 0 8px}
+.ld-site:first-child{margin-top:0}
+.ld-t{font-size:14px;font-weight:700;color:var(--t2);margin:18px 0 8px}
+.ld-none{font-size:14px;color:var(--t2);padding:14px;border:1px dashed var(--border);border-radius:14px;line-height:1.5;margin-bottom:8px}
+.ld-err{font-size:14px;color:var(--ng);background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:10px;line-height:1.5}
+.cs-row.ld-off{background:transparent;border-style:dashed}
+.lead-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;margin-bottom:6px;font-size:15px;cursor:pointer;background:var(--s1)}
+.lead-row input{width:20px;height:20px;flex-shrink:0;accent-color:var(--Y);margin:0}
+.lead-row small{color:var(--muted);font-size:13px;margin-left:2px}
+.lead-empty{font-size:13px;color:var(--muted);padding:10px 12px;border:1px dashed var(--border);border-radius:12px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1034,12 +1049,25 @@ html.lt .dvl{font-size:15px;font-weight:600;display:flex;align-items:center;flex
     <div class="tp" id="tp-aset">
       <div class="pgh"><div class="pg-t">설정</div></div>
       <div class="card">
-        <div class="ct">관리자 PIN 변경</div>
+        <div class="ct">본사 관리자 PIN 변경</div>
         <div class="frow">
           <input class="fi" id="np1" type="password" placeholder="새 PIN 4자리" maxlength="4" style="flex:1;min-width:0">
           <input class="fi" id="np2" type="password" placeholder="확인" maxlength="4" style="width:96px">
           <button class="btn bp bsm" onclick="chgPin()" style="flex-shrink:0">변경</button>
         </div>
+      </div>
+      <div class="card">
+        <div class="ct">본사 비밀번호</div>
+        <div class="hint ct-h">정해 두면 4자리 본사 관리자 PIN으로는 본사 관리자 화면에 들어올 수 없고, 이 비밀번호로만 들어옵니다. 8자 이상(숫자만 쓰려면 10자리 이상).</div>
+        <div id="hp-state" class="hint" style="margin:0 0 10px;font-weight:600"></div>
+        <div class="fg"><input class="fi" id="hp1" type="password" placeholder="새 비밀번호" maxlength="100" autocomplete="new-password"></div>
+        <div class="fg"><input class="fi" id="hp2" type="password" placeholder="한 번 더 입력" maxlength="100" autocomplete="new-password"></div>
+        <button class="btn bp bfw" onclick="saveHqPw()">본사 비밀번호 저장</button>
+      </div>
+      <div class="card">
+        <div class="ct">앱 자료 다시 맞추기</div>
+        <div class="hint ct-h">근로자 · 협력사 화면에 사업장이나 이름이 예전 내용으로 보일 때 누릅니다. 평소에는 저장할 때 자동으로 맞춰집니다.</div>
+        <button class="btn bo bfw" id="sync-btn" onclick="syncPublic()">다시 맞추기</button>
       </div>
       <div class="card">
         <div class="ct">요청 알림 발송</div>
@@ -1081,7 +1109,14 @@ html.lt .dvl{font-size:15px;font-weight:600;display:flex;align-items:center;flex
       </div>
     </div>
 
-    <!-- 요청함 (근로자·관리자 공용) -->
+    <!-- 현장대리인: 오늘 우리 현장 인원 -->
+    <div class="tp" id="tp-ld">
+      <div class="pg-t">오늘 현장</div>
+      <div class="pg-s" id="ld-sub"></div>
+      <div id="ld-body"></div>
+    </div>
+
+    <!-- 요청함 (현장대리인 · 본사 관리자 공용) -->
     <div class="tp" id="tp-rq">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;gap:8px">
         <div class="pg-t" id="rq-title" style="margin-bottom:0;flex-shrink:0">고객 요청</div>
@@ -1110,6 +1145,7 @@ html.lt .dvl{font-size:15px;font-weight:600;display:flex;align-items:center;flex
   <nav class="bn" id="bnav">
     <button class="nb hid on" id="bn-wh" onclick="goTab('wh')"><div class="ni"><span class="em">🏠</span><svg class="ic" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div><span>오늘</span></button>
     <button class="nb hid" id="bn-wr" onclick="goTab('wr')"><div class="ni"><span class="em">📋</span><svg class="ic" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><span>내 기록</span></button>
+    <button class="nb hid" id="bn-ld" onclick="goTab('ld')"><div class="ni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/></svg></div><span>현장</span></button>
     <button class="nb hid" id="bn-ah" onclick="goTab('ah')"><div class="ni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></div><span>오늘 현황</span></button>
     <button class="nb hid" id="bn-ar" onclick="goTab('ar')"><div class="ni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15.5l2 2 4-4"/></svg></div><span>근태 기록</span></button>
     <button class="nb hid" id="bn-rq" onclick="goTab('rq')"><div class="ni"><span class="em">🔔</span><svg class="ic" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><span>요청</span><b class="nbg" id="rq-badge"></b></button>
@@ -1152,28 +1188,28 @@ html.lt .dvl{font-size:15px;font-weight:600;display:flex;align-items:center;flex
       <label class="ckrow"><input type="checkbox" id="s-tchk"><span>업무 체크 사용: 근로자가 항목별로 완료를 체크합니다<br><span style="color:var(--muted)">끄면 업무 항목을 안내용으로만 보여줍니다 (체크하지 않아도 퇴근 가능)</span></span></label>
     </div>
     <div class="fg">
-      <label class="fl">사업장 관리자 PIN (4자리, 선택)</label>
-      <input class="fi" id="s-apin" type="password" placeholder="미설정 시 사업장 관리자 없음" maxlength="4">
-      <div style="font-size:13px;color:var(--muted);margin-top:4px">이 PIN으로 로그인하면 해당 사업장만 볼 수 있습니다</div>
-    </div>
-    <div class="fg">
-      <label class="fl">담당 매니저 (고객사 화면에 표시, 선택)</label>
+      <label class="fl">본사 담당자 (고객사 페이지에 표시되는 연락처, 선택)</label>
       <div class="frow">
         <input class="fi" id="s-mgr" placeholder="이름" maxlength="20">
         <input class="fi" id="s-mgrtel" placeholder="010-0000-0000" type="tel" maxlength="20">
       </div>
     </div>
     <div class="fg">
-      <label class="fl">고객사 접속 계정 (요청 등록 · 처리 결과 확인용)</label>
-      <div id="s-clients"></div>
-      <button class="btn bo bsm" type="button" onclick="addClientField()" style="margin-top:7px">+ 계정 추가</button>
-      <div style="font-size:13px;color:var(--muted);margin-top:5px;line-height:1.6">계정을 등록하면 이 사업장 전용 주소가 생기고, 소속 근로자 화면에 「요청」 탭이 나타납니다</div>
+      <label class="fl">현장대리인 (반장 · 소장, 여러 명 지정 가능)</label>
+      <div id="s-leads"></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:5px;line-height:1.6">지정된 근로자의 앱에 「현장」(오늘 인원)과 「요청」(고객 요청 확인 · 완료 처리)이 생깁니다. 본인 출퇴근은 그대로 합니다</div>
     </div>
     <div class="fg">
-      <label class="fl">요청 알림 받을 번호 (카카오톡, 최대 5명)</label>
+      <label class="fl">고객사 담당자 계정 (이름 · 접속 PIN, 여러 명 가능)</label>
+      <div id="s-clients"></div>
+      <button class="btn bo bsm" type="button" onclick="addClientField()" style="margin-top:7px">+ 계정 추가</button>
+      <div style="font-size:13px;color:var(--muted);margin-top:5px;line-height:1.6">계정을 등록하면 이 사업장의 고객사 전용 주소가 생깁니다. 담당자가 여러 명이면 사람마다 PIN을 다르게 넣어 주세요. 고객 요청은 현장대리인 앱의 「요청」에 뜹니다</div>
+    </div>
+    <div class="fg">
+      <label class="fl">요청 알림톡 받는 사람 (카카오톡, 최대 5명)</label>
       <div id="s-alerts"></div>
       <button class="btn bo bsm" type="button" id="s-alert-add" onclick="addAlertField()" style="margin-top:7px">+ 번호 추가</button>
-      <div id="s-alert-hint" style="font-size:13px;color:var(--muted);margin-top:5px;line-height:1.6">고객 요청이 등록되면 이 번호의 카카오톡으로 알림이 갑니다 (예: 미화 팀장, 본사 담당자)</div>
+      <div id="s-alert-hint" style="font-size:13px;color:var(--muted);margin-top:5px;line-height:1.6">고객 요청이 등록되면 이 번호의 카카오톡으로 알림이 갑니다 (예: 현장대리인, 본사 담당자)</div>
     </div>
     <input type="hidden" id="s-eid">
     <button class="btn bp bfw" onclick="saveSite()" style="margin-top:11px">저장</button>
@@ -1220,6 +1256,13 @@ html.lt .dvl{font-size:15px;font-weight:600;display:flex;align-items:center;flex
 </div></div>
 
 <!-- 협력사 추가/수정 -->
+<div class="mo moc" id="m-hqpw"><div class="md">
+  <div class="mh"><div class="mt2">본사 비밀번호로 로그인</div><button class="mcl" onclick="cm('m-hqpw')">✕</button></div>
+  <div class="mb">
+    <div class="fg"><label class="fl">본사 비밀번호</label><input class="fi" id="hq-pw" type="password" autocomplete="current-password" maxlength="100" onkeydown="if(event.key==='Enter')hqLogin()"></div>
+    <button class="btn bp bfw" id="hq-go" onclick="hqLogin()">들어가기</button>
+  </div>
+</div></div>
 <div class="mo moc" id="m-partner"><div class="md">
   <div class="mh"><div class="mt2" id="p-mt">협력사 추가</div><button class="mcl" onclick="cm('m-partner')">✕</button></div>
   <div class="mb">
@@ -1317,14 +1360,103 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const storage = firebase.storage();
+let db = firebase.firestore();
+let storage = firebase.storage();
+
+// ══════════════════════════════════════
+// 들어가기 · 권한 (v27)
+//  PIN · 비밀번호는 서버(gate)가 확인하고, 맞으면 이 기기의 로그인 정보에 역할을 적어 준다.
+//  DB 규칙이 그 역할을 보고 읽기 · 쓰기를 허용한다. 브라우저는 PIN 목록을 받지 않는다.
+//
+//  로그인 정보는 들어가는 문마다 따로 둔다.
+//   · 근로자 문: 이 기기에 계속 남는다 (한 번 확인하면 다음부터 바로 진입)
+//   · 관리자 문: 이 탭에만 남고 탭을 닫으면 사라진다 (관리자는 열 때마다 PIN)
+//  그래서 같은 폰에서 관리자로 들어갔다 나와도 근로자 쪽 기억은 그대로이고, 닫은 탭에 관리자 권한이 남지 않는다.
+// ══════════════════════════════════════
+const DOORS = { worker: firebase.app(), admin: firebase.initializeApp(firebaseConfig, 'admin') };
+const doorClaims = { worker:{}, admin:{} };
+let doorName = 'worker';
+let auth = firebase.auth();
+let gateCall = firebase.app().functions('asia-northeast3').httpsCallable('gate');
+let claims = {};                                    // 지금 쓰는 문의 로그인 정보에 적힌 역할 (hq · site · partner · worker)
+const adminTabOnly = DOORS.admin.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(e=>console.warn('persist err',e));
+function useDoor(name) {
+  const app=DOORS[name]; doorName=name;
+  db=app.firestore(); storage=app.storage(); auth=app.auth();
+  gateCall=app.functions('asia-northeast3').httpsCallable('gate');
+  claims=doorClaims[name];
+}
+// 문을 바꾸고, 그 문에 로그인 정보가 없으면 새로 만든다
+async function openDoor(name) {
+  useDoor(name);
+  if(name==='admin') await adminTabOnly;
+  if(!(await authUser())) await auth.signInAnonymously();
+}
+// 새로 고침 등으로 이 탭에 남아 있던 관리자 로그인 정보를 지운다 (관리자는 열 때마다 PIN을 넣으므로 남겨 둘 이유가 없음)
+async function closeAdminDoor() {
+  try {
+    await adminTabOnly;
+    const a=DOORS.admin.auth(); if(!(await authUser(a))) return;
+    try { await withTimeout(DOORS.admin.functions('asia-northeast3').httpsCallable('gate')({ op:'leave' }),6000); } catch(e) {}
+    await a.signOut();
+  } catch(e) { console.warn('admin door err',e); }
+  doorClaims.admin={};
+}
+let bootInfo = { telReady:false, few:false, known:null, direct:null, hqpw:false };   // 들어가기 첫 화면에 필요한 정보
+const loginCards = new Map();                       // 들어가기 화면에 보여 준 근로자 카드 (id → {id, name, sub})
+let loginBusy = false, hqPwUnset = false;
+let authReady = Promise.resolve();                  // 로그인 정보를 바꾸는 중이면 끝날 때까지 기다림
+async function gate(op, data) { return (await gateCall({ op, ...(data||{}) })).data; }
+function authUser(a) {
+  a=a||auth;
+  return new Promise(res => { if(a.currentUser) { res(a.currentUser); return; } let un=null, done=false; un=a.onAuthStateChanged(u=>{ if(done) return; done=true; if(un) un(); else setTimeout(()=>un&&un(),0); res(u); }); });
+}
+async function loadClaims(force) { const r=await auth.currentUser.getIdTokenResult(!!force); claims=doorClaims[doorName]=r.claims||{}; return claims; }
+// 시작할 때: 로그인 정보가 없으면 만들고, 있으면 서버에서 역할이 지워졌는지 확인한다 (PIN이 바뀌었거나 삭제된 경우).
+// 통신이 안 되면(지하 등) 기기에 남아 있는 정보를 그대로 쓴다.
+async function ensureAuth() {
+  const u=await authUser();
+  if(u) {
+    try { await withTimeout(loadClaims(true), 7000); return; }
+    catch(e) {
+      if(!/user-token-expired|user-disabled|invalid-user-token|user-not-found/.test(String((e&&e.code)||''))) { try { await loadClaims(false); } catch(_) { claims={}; } return; }
+      try { if(auth.currentUser) await auth.signOut(); } catch(_) {}
+    }
+  }
+  await auth.signInAnonymously();
+  await loadClaims(false);
+}
+const isHQ = () => claims.role==='hq';
+// 역할에 맞는 자료 불러오기: 본사는 원본 전체, 그 외는 사본
+async function loadData() {
+  const rows=snap=>snap.docs.map(d=>({ id:d.id, ...d.data() }));
+  if(isHQ()) {
+    const [cfg, ss, ws, ps] = await Promise.all([C.config().doc('settings').get(), C.sites().orderBy('name').get(), C.workers().orderBy('name').get(), C.partners().get()]);
+    adminPin = cfg.exists && cfg.data().adminPin ? cfg.data().adminPin : '';
+    cachedSites=rows(ss); cachedWorkers=rows(ws); cachedPartners=rows(ps);
+  } else if(claims.role==='worker') {
+    cachedSites=rows(await C.sites().orderBy('name').get());
+    cachedWorkers=cWorker?[cWorker]:[]; cachedPartners=[];
+    try { localStorage.setItem('mySites',JSON.stringify(cachedSites)); } catch(e) {}
+  } else {
+    const [ss, ws] = await Promise.all([C.sites().orderBy('name').get(), C.workers().orderBy('name').get()]);
+    cachedSites=rows(ss); cachedWorkers=rows(ws); cachedPartners=[];
+  }
+}
+function readBoot() { try { const b=JSON.parse(localStorage.getItem('bootInfo')||'null'); if(b&&typeof b==='object') bootInfo={...bootInfo,...b}; } catch(e) {} }
+async function refreshBoot() {
+  let known=''; try { known=localStorage.getItem('knownWorker')||''; } catch(e) {}
+  const r=await gate('lookup',{ kind:'boot', w:new URLSearchParams(location.search).get('w')||'', known });
+  bootInfo={ telReady:!!r.telReady, few:!!r.few, known:r.known||null, direct:r.direct||null, hqpw:!!r.hqpw };
+  [r.known,r.direct].forEach(c=>{ if(c) loginCards.set(c.id,c); });
+  try { localStorage.setItem('bootInfo',JSON.stringify(bootInfo)); } catch(e) {}
+}
 
 // ── collections ──
 const C = {
   config:    () => db.collection('config'),
-  sites:     () => db.collection('sites'),
-  workers:   () => db.collection('workers'),
+  sites:     () => db.collection(isHQ()?'sites':'pubSites'),       // 본사가 아니면 PIN이 빠진 사본
+  workers:   () => db.collection(isHQ()?'workers':'pubWorkers'),
   records:   () => db.collection('workRecords'),
   sessions:  () => db.collection('activeSessions'),
   partners:  () => db.collection('partners'),
@@ -1403,71 +1535,60 @@ window.onload = async () => {
   setSyncDot('off');
   // 예전 고객사 링크(?c=사업장ID)로 들어오면 담당자 전용 페이지로 넘김 (본 앱에서는 고객사 화면을 열지 않음)
   { const c=new URLSearchParams(location.search).get('c'); if(c) { location.replace(CLIENT_BASE+'?c='+encodeURIComponent(c)); return; } }
-  try {
-    // load admin PIN from Firestore
-    const cfgDoc = await C.config().doc('settings').get();
-    if (cfgDoc.exists && cfgDoc.data().adminPin) {
-      adminPin = cfgDoc.data().adminPin;
-    } else {
-      // first run: set default
-      await C.config().doc('settings').set({ adminPin: '0000' });
-    }
-    // load sites & workers for login screen
-    const [sitesSnap, workersSnap, partnersSnap] = await Promise.all([
-      C.sites().orderBy('name').get(),
-      C.workers().orderBy('name').get(),
-      C.partners().get().catch(()=>({docs:[]})),
-    ]);
-    cachedSites = sitesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    cachedWorkers = workersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    cachedPartners = partnersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-    // restore local session
-    const savedSess = JSON.parse(localStorage.getItem('sess') || 'null');
-    if (savedSess && savedSess.checkIn && !savedSess.checkOut) sess = savedSess;
-
-    setSyncDot('on');
-    showScreen('s-login');
-    selRole(startRole());
-    // URL 파라미터로 근로자 자동 선택 (?w=workerId)
-    autoSelectWorker();
-  } catch(e) {
-    setSyncDot('err');
-    console.error(e);
-    showScreen('s-login');
-    selRole(startRole());
-    autoSelectWorker();
+  readBoot();
+  try { const savedSess = JSON.parse(localStorage.getItem('sess') || 'null'); if (savedSess && savedSess.checkIn && !savedSess.checkOut) sess = savedSess; } catch(e) {}
+  let ok=false, had=false;
+  try { had=!!localStorage.getItem('bootInfo'); } catch(e) {}
+  try { await withTimeout(ensureAuth(), 12000); ok=true; } catch(e) { console.error(e); }
+  authReady=closeAdminDoor();
+  if(ok) {
+    // 첫 화면 정보(기억된 이름 · 개인 주소 · 번호 찾기 여부): 처음이거나 개인 주소의 카드가 없을 때만 기다리고, 아니면 뒤에서 새로 받음
+    const wq=new URLSearchParams(location.search).get('w');
+    const p=refreshBoot();
+    if(!had || (wq && !(bootInfo.direct&&bootInfo.direct.id===wq) && !(claims.role==='worker'&&claims.wid===wq))) { try { await withTimeout(p, 9000); } catch(e) { ok=false; console.error(e); } }
+    else p.then(()=>{ if(!role) renderLHint(); }).catch(e=>console.warn('boot refresh err',e));
   }
+  setSyncDot(ok?'on':'err');
+  showScreen('s-login');
+  selRole(startRole());
+  // URL 파라미터로 근로자 자동 선택 (?w=workerId)
+  autoSelectWorker();
   startGPS();
 };
 
 let directWorkerId = null;
 
+function savedMe(id) { try { const m=JSON.parse(localStorage.getItem('me')||'null'); return m&&m.id===id?m:null; } catch(e) { return null; } }
 function autoSelectWorker() {
-  const params = new URLSearchParams(location.search);
-  const wId = params.get('w');
+  const wId = new URLSearchParams(location.search).get('w');
   if (!wId) return;
-  const w = cachedWorkers.find(x => x.id === wId);
-  if (!w) return;
+  const card = loginCards.get(wId) || (bootInfo.direct&&bootInfo.direct.id===wId?bootInfo.direct:null);
+  const me = savedMe(wId);
+  // 이 기기에서 이미 본인 확인을 마친 사람인지 (로그인 정보에 근로자 역할이 남아 있음)
+  const authed = claims.role==='worker' && claims.wid===wId && !!me;
+  if (!card && !authed) return;
   directWorkerId = wId;
-
-  // 케이스 1: 이 근로자의 활성 세션이 있으면 → PIN 없이 바로 진입
-  if (sess && sess.wId === wId && sess.checkIn && !sess.checkOut) {
-    selW = w; cWorker = w; role = 'worker';
-    localStorage.setItem('lastWorker', wId);
-    setTimeout(() => { try { enterApp(); } catch(e) { showLoginForWorker(w); } }, 150);
+  if (card) loginCards.set(wId, card);
+  const active = !!(sess && sess.wId === wId && sess.checkIn && !sess.checkOut);
+  // 근무 중이거나, 지난번에 이 주소로 들어온 적이 있으면 → 비밀번호 없이 바로 진입
+  if (authed && (active || localStorage.getItem('lastWorker') === wId)) {
+    selW = me; cWorker = me; role = 'worker';
+    if (active) localStorage.setItem('lastWorker', wId);
+    setTimeout(() => { enterDirect().catch(e => { console.warn('direct enter err', e); role=null; cWorker=null; if (card) showLoginForWorker(card); }); }, 150);
     return;
   }
-
-  // 케이스 2: 이전에 로그인한 적 있고 세션이 없는 경우 → PIN 없이 진입 (체크인 전 상태)
-  if (localStorage.getItem('lastWorker') === wId) {
-    selW = w; cWorker = w; role = 'worker';
-    setTimeout(() => { try { enterApp(); } catch(e) { showLoginForWorker(w); } }, 150);
-    return;
+  // 처음이면 → 비밀번호 입력
+  if (card) showLoginForWorker(card);
+}
+async function enterDirect() {
+  try { await withTimeout(loadData(), 8000); }
+  catch(e) {
+    // 통신이 안 되면 지난번에 받아 둔 사업장 정보로 연다 (지하 등)
+    let s=null; try { s=JSON.parse(localStorage.getItem('mySites')||'null'); } catch(_) {}
+    if(!Array.isArray(s)||!s.length) throw e;
+    cachedSites=s; cachedWorkers=[cWorker]; cachedPartners=[];
   }
-
-  // 케이스 3: 처음이면 → PIN 입력
-  showLoginForWorker(w);
+  enterApp();
 }
 function showLoginForWorker(w) {
   // 개인 주소(?w=)로 처음 들어온 경우: 찾기 없이 비밀번호만
@@ -1491,9 +1612,10 @@ function showScreen(id) {
 const WL_SHOW_ALL_MAX=8;   // 이 인원 이하일 때만 검색 없이 전체 목록 표시
 const WL_RESULT_MAX=30;
 function knownWorker() {
-  // 이 기기에서 마지막으로 로그인한 근로자 (로그아웃해도 유지, '다른 사람'을 누르면 지움)
+  // 이 기기에서 마지막으로 로그인한 근로자 (로그아웃해도 유지, '다른 사람'을 누르면 지움). 이름 카드는 서버에서 받아 둔 것
   let id=null; try { id=localStorage.getItem('knownWorker'); } catch(e) {}
-  return id?cachedWorkers.find(w=>w.id===id)||null:null;
+  if(!id) return null;
+  return loginCards.get(id) || (bootInfo.known&&bootInfo.known.id===id?bootInfo.known:null);
 }
 function workerSiteLabel(w) {
   const names=getWorkerSites(w).map(id=>cachedSites.find(x=>x.id===id)?.name).filter(n=>n);
@@ -1510,7 +1632,7 @@ function nameMatch(name,q) {
 // 들어가기 단계 · tel: 번호 뒤 4자리 / confirm: 본인 확인 / multi: 같은 번호 여러 명 / name: 이름으로 찾기 / pin: 비밀번호
 let loginStep='pin', telBuf='';
 // 번호 뒤 4자리가 등록된 근로자가 한 명이라도 있을 때만 번호로 찾기를 씀 (없으면 이름으로 찾기)
-function telReady() { return cachedWorkers.some(w=>/^\d{4}$/.test(String(w.tel4||''))); }
+function telReady() { return !!bootInfo.telReady; }
 function setLoginText(t,s) {
   document.getElementById('plbl').textContent=t;
   const e=document.getElementById('lsub'); e.textContent=s||''; e.style.display=s?'':'none';
@@ -1520,7 +1642,7 @@ function showKeys(on) {
   document.querySelector('.kp').style.display=on?'':'none';
 }
 function loginBox(id) { ['wknown','wmulti','wpick'].forEach(x=>{ document.getElementById(x).style.display=x===id?'':'none'; }); }
-function workerSub(w) { return workerSiteLabel(w)+(w.duty&&w.duty!=='전체'?' · '+w.duty:''); }
+function workerSub(w) { return w.sub!==undefined ? w.sub : workerSiteLabel(w)+(w.duty&&w.duty!=='전체'?' · '+w.duty:''); }
 function workerCard(w,canChange) {
   return `<div class="wk"><div class="wav">${esc(ini(w.name))}</div><div class="wk-t"><div class="wn">${esc(w.name)}</div><div class="wsub">${esc(workerSub(w))}</div></div>${canChange?'<button type="button" onclick="changeWorker()">다른 사람</button>':''}</div>`;
 }
@@ -1533,15 +1655,17 @@ function renderLHint() {
   if(loginRole==='worker'&&!directWorkerId) {
     if(loginStep==='name') { if(telReady()) a.push('<a onclick="showTelStep()">번호 뒤 4자리로 찾기</a>'); }
     else if(loginStep!=='pin') a.push('<a onclick="showWorkerPick()">이름으로 찾기</a>');
-    a.push('<a onclick="selRole(\'admin\')">관리자 · 협력사 로그인</a>');
+    a.push('<a onclick="selRole(\'admin\')">본사 관리자 · 협력사 로그인</a>');
   } else if(loginRole==='admin') {
     if(!ADMIN_LINK) a.push('<a onclick="selRole(\'worker\')">근로자 로그인</a>');
+    if(bootInfo.hqpw) a.push('<a onclick="openHqPw()">본사 비밀번호로 로그인</a>');
     a.push('<a onclick="pinHelp()">PIN 도움말</a>');
   }
   el.innerHTML=a.join(''); el.style.display=a.length?'':'none';
 }
 function selRole(r) {
   loginRole=r; pinBuf=''; telBuf=''; selW=null; updPD([]);
+  { const bs=document.querySelector('#s-login .b-sub'); if(bs) bs.textContent=r==='admin'?'본사 관리자 화면':'근로자 앱 · 출퇴근과 업무 기록'; }
   const ws=document.getElementById('wsec');
   if(r==='worker') {
     ws.style.display='block';
@@ -1552,7 +1676,7 @@ function selRole(r) {
     else showWorkerPick();
   } else {
     ws.style.display='none'; loginStep='pin';
-    setLoginText('관리자 PIN 4자리를 눌러 주세요','협력사 · 사업장 관리자도 여기로 들어옵니다');
+    setLoginText('본사 관리자 PIN 4자리를 눌러 주세요','협력사 관리자도 여기로 들어옵니다');
     showKeys(true); renderLHint();
   }
 }
@@ -1562,9 +1686,19 @@ function showTelStep() {
   setLoginText('휴대폰 번호 뒤 4자리를 눌러 주세요','처음 한 번만 확인해요. 다음부터는 비밀번호만 누르면 돼요.');
   showKeys(true); renderLHint();
 }
-function matchTel() {
-  if(loginStep!=='tel'||telBuf.length!==4) return;
-  const hit=cachedWorkers.filter(w=>String(w.tel4||'')===telBuf);
+async function matchTel() {
+  if(loginStep!=='tel'||telBuf.length!==4||loginBusy) return;
+  const tel=telBuf; let r=null;
+  setBusy(true);
+  try { await authReady; r=await withTimeout(gate('lookup',{kind:'tel',tel4:tel}),12000); }
+  catch(e) { console.warn('tel lookup err',e); }
+  finally { setBusy(false); }
+  if(loginStep!=='tel'||telBuf!==tel) return;
+  if(!r||r.locked) {
+    toast(r?'여러 번 찾아서 잠시 막혔어요. 조금 뒤에 다시 눌러 주세요':'연결이 원활하지 않아요. 잠시 뒤 다시 눌러 주세요','ng');
+    telBuf=''; updPD([],true); return;
+  }
+  const hit=r.list||[]; hit.forEach(c=>loginCards.set(c.id,c));
   if(!hit.length) {
     for(let i=0;i<4;i++) document.getElementById('pd'+i).classList.add('err');
     toast('등록된 번호를 찾지 못했어요. 다시 눌러 주세요','ng');
@@ -1596,21 +1730,30 @@ function changeWorker() {
   showWorkerPick();
   const sr=document.getElementById('wsearch'); if(sr) { sr.value=''; sr.focus(); }
 }
+// 이름으로 찾기: 명단을 내려받지 않고, 입력한 글자에 맞는 사람만 서버에서 받아 온다
+let wlSeq=0, wlTimer=null;
 function renderWList() {
-  const el=document.getElementById('wlist');
-  const all = directWorkerId ? cachedWorkers.filter(w=>w.id===directWorkerId) : cachedWorkers;
-  if(!all.length) { el.innerHTML='<div class="whint">등록된 근로자가 없어요<br>관리자에게 알려 주세요</div>'; return; }
-  const q=(document.getElementById('wsearch')?.value||'').trim();
-  const sr=document.getElementById('wsearch');
-  if(sr) sr.style.display=(directWorkerId||all.length<=WL_SHOW_ALL_MAX)?'none':'';
+  if(role) return;                                   // 로그인한 뒤에는 쓰지 않음
+  const el=document.getElementById('wlist'), sr=document.getElementById('wsearch');
+  clearTimeout(wlTimer);
+  if(directWorkerId) { const c=loginCards.get(directWorkerId); if(sr) sr.style.display='none'; el.innerHTML=c?workerRow(c):'<div class="whint">등록된 근로자가 없어요<br>본사 담당자에게 알려 주세요</div>'; return; }
+  const q=(sr?.value||'').trim();
+  if(sr) sr.style.display=bootInfo.few?'none':'';
   // 인원이 많으면 이름을 입력해야 목록이 나옴 (전체 명단을 한꺼번에 보여주지 않음)
-  if(!q && !directWorkerId && all.length>WL_SHOW_ALL_MAX) { el.innerHTML='<div class="whint">이름을 한 글자 이상 입력하면<br>아래에 목록이 나옵니다</div>'; return; }
-  const hit=all.filter(w=>nameMatch(w.name,q));
-  if(!hit.length) { el.innerHTML='<div class="whint">일치하는 이름이 없습니다<br>이름을 다시 확인해주세요</div>'; return; }
-  el.innerHTML=hit.slice(0,WL_RESULT_MAX).map(workerRow).join('')+(hit.length>WL_RESULT_MAX?`<div class="whint">외 ${hit.length-WL_RESULT_MAX}명 - 이름을 더 입력해주세요</div>`:'');
+  if(!q && !bootInfo.few) { wlSeq++; el.innerHTML='<div class="whint">이름을 한 글자 이상 입력하면<br>아래에 목록이 나옵니다</div>'; return; }
+  const my=++wlSeq;
+  wlTimer=setTimeout(async ()=>{
+    let r=null;
+    try { await authReady; r=await withTimeout(gate('lookup',{kind:'name',q}),12000); } catch(e) { console.warn('name lookup err',e); }
+    if(my!==wlSeq||loginStep!=='name') return;
+    if(!r||r.locked) { el.innerHTML=`<div class="whint">${r?'여러 번 찾아서 잠시 막혔어요<br>조금 뒤에 다시 입력해 주세요':'연결이 원활하지 않아요<br>잠시 뒤 다시 입력해 주세요'}</div>`; return; }
+    const hit=r.list||[]; hit.forEach(c=>loginCards.set(c.id,c));
+    if(!hit.length) { el.innerHTML=q?'<div class="whint">일치하는 이름이 없습니다<br>이름을 다시 확인해주세요</div>':'<div class="whint">등록된 근로자가 없어요<br>본사 담당자에게 알려 주세요</div>'; return; }
+    el.innerHTML=hit.map(workerRow).join('')+(r.more?`<div class="whint">외 ${r.more}명 - 이름을 더 입력해주세요</div>`:'');
+  }, q?250:0);
 }
 function selWorker(id) {
-  selW=cachedWorkers.find(x=>x.id===id);
+  selW=loginCards.get(id)||(bootInfo.known&&bootInfo.known.id===id?bootInfo.known:null);
   if(!selW) return;
   loginRole='worker'; loginStep='pin'; pinBuf=''; telBuf=''; updPD([]);
   document.getElementById('wsec').style.display='block';
@@ -1621,6 +1764,7 @@ function selWorker(id) {
   showKeys(true); renderLHint();
 }
 function pk(k) {
+  if(loginBusy) return;
   if(loginStep==='confirm'||loginStep==='multi') showTelStep();   // 번호를 다시 누르면 처음부터
   if(loginStep==='tel') {
     if(telBuf.length>=4) return;
@@ -1634,6 +1778,7 @@ function pk(k) {
   if(pinBuf.length===4) setTimeout(tryLogin, 80);
 }
 function pdel() {
+  if(loginBusy) return;
   if(loginStep==='confirm'||loginStep==='multi') { const keep=telBuf.slice(0,-1); showTelStep(); telBuf=keep; updPD(telBuf.split(''),true); return; }
   if(loginStep==='tel') { telBuf=telBuf.slice(0,-1); updPD(telBuf.split(''),true); return; }
   pinBuf=pinBuf.slice(0,-1); updPD(pinBuf.split(''));
@@ -1642,28 +1787,70 @@ function pdel() {
 function updPD(d,show) {
   for(let i=0;i<4;i++) { const e=document.getElementById('pd'+i); e.textContent=d[i]?(show?d[i]:'●'):''; e.classList.toggle('on',!!d[i]); e.classList.remove('err'); }
 }
-function tryLogin() {
-  if(loginRole==='client') { clientTryLogin(); return; }
-  if(loginRole==='admin') {
-    const go=()=>{ try { localStorage.setItem('lastRole','admin'); } catch(e) {} enterApp(); };
-    // 1) 슈퍼 관리자 PIN 확인
-    if(pinBuf===adminPin) { role='admin'; adminSiteId=null; partnerScope=null; go(); return; }
-    // 2) 사업장 관리자 PIN 확인
-    const siteMatch=cachedSites.find(s=>s.adminPin&&s.adminPin===pinBuf);
-    if(siteMatch) { role='admin'; adminSiteId=siteMatch.id; partnerScope=null; go(); return; }
-    // 3) 협력사 관리자 PIN 확인
-    const pMatch=cachedPartners.find(p=>p.pin&&p.pin===pinBuf);
-    if(pMatch) { role='admin'; adminSiteId=null; partnerScope={id:pMatch.id,name:pMatch.name,siteIds:pMatch.siteIds||[]}; go(); return; }
-    loginErr();
-  } else {
-    if(!selW) { toast('먼저 본인을 찾아 주세요','wa'); pinBuf=''; updPD([]); return; }
-    if(pinBuf===selW.pin) { role='worker'; cWorker=selW; localStorage.setItem('lastWorker',selW.id); try{localStorage.setItem('knownWorker',selW.id);localStorage.setItem('lastRole','worker');}catch(e){} enterApp(); }
-    else loginErr();
-  }
+// PIN · 비밀번호 확인은 서버에서 한다 (브라우저는 PIN 목록을 받지 않음)
+function setBusy(on) {
+  loginBusy=!!on;
+  const kp=document.querySelector('.kp'), lb=document.getElementById('plbl');
+  if(kp) kp.classList.toggle('busy',!!on);
+  if(on) { lb.dataset.t=lb.textContent; lb.textContent='확인하고 있습니다…'; }
+  else if(lb.dataset.t!==undefined) { if(lb.textContent==='확인하고 있습니다…') lb.textContent=lb.dataset.t; delete lb.dataset.t; }
 }
-function loginErr() {
+async function tryLogin() {
+  if(loginRole==='client') { clientTryLogin(); return; }
+  if(loginBusy) return;
+  if(loginRole!=='admin'&&!selW) { toast('먼저 본인을 찾아 주세요','wa'); pinBuf=''; updPD([]); return; }
+  const req=loginRole==='admin'?{kind:'staff',pin:pinBuf}:{kind:'worker',id:selW.id,pin:pinBuf};
+  await sendLogin(req);
+}
+async function sendLogin(req) {
+  setBusy(true);
+  const want=req.kind==='worker'?'worker':'admin';      // 근로자와 관리자는 로그인 정보를 따로 둔다
+  try {
+    await authReady;
+    await withTimeout(openDoor(want),12000);
+    const r=await withTimeout(gate('enter',req),15000);
+    if(!r.ok) { useDoor('worker'); setBusy(false); loginFail(r); return false; }
+    await finishLogin(r);
+    return true;
+  } catch(e) {
+    if(role!=='admin') useDoor('worker');               // 들어가기 전에 멈췄으면 근로자 문으로 되돌림
+    console.warn('login err',e);
+    toast('연결이 원활하지 않습니다. 잠시 뒤 다시 눌러 주세요','ng');
+    pinBuf=''; updPD([]);
+    return false;
+  } finally { setBusy(false); }
+}
+function loginFail(r) {
+  if(r.reason==='locked') {
+    for(let i=0;i<4;i++) document.getElementById('pd'+i).classList.add('err');
+    toast(`여러 번 틀려서 잠겼습니다. ${Math.max(1,Math.ceil((r.wait||600)/60))}분 뒤에 다시 눌러 주세요`,'ng',5000);
+    setTimeout(()=>{ pinBuf=''; updPD([]); }, 600);
+    return;
+  }
+  loginErr(r.left);
+}
+async function finishLogin(r) {
+  await loadClaims(true);                  // 역할이 적힌 로그인 정보를 새로 받음 (이후의 읽기 · 쓰기에 쓰임)
+  if(r.role==='worker') {
+    role='worker'; cWorker=r.worker; adminSiteId=null; partnerScope=null;
+    localStorage.setItem('lastWorker',cWorker.id);
+    try { localStorage.setItem('knownWorker',cWorker.id); localStorage.setItem('lastRole','worker'); localStorage.setItem('me',JSON.stringify(cWorker)); } catch(e) {}
+    const card=loginCards.get(cWorker.id);
+    if(card) { bootInfo.known=card; try { localStorage.setItem('bootInfo',JSON.stringify(bootInfo)); } catch(e) {} }
+  } else {
+    role='admin'; cWorker=null;
+    adminSiteId=r.role==='site'?r.siteId:null;
+    partnerScope=r.role==='partner'?r.partner:null;
+    hqPwUnset=r.role==='hq'&&r.hqPassword===false;
+    try { localStorage.setItem('lastRole','admin'); } catch(e) {}
+  }
+  await loadData();
+  enterApp();
+}
+function loginErr(left) {
   for(let i=0;i<4;i++) document.getElementById('pd'+i).classList.add('err');
-  toast(loginRole==='worker'?'비밀번호가 맞지 않아요':'PIN이 올바르지 않습니다','ng');
+  const base=loginRole==='worker'?'비밀번호가 맞지 않아요':'PIN이 올바르지 않습니다';
+  toast(typeof left==='number'&&left<=2?`${base} · ${left}번 더 틀리면 10분 동안 잠깁니다`:base,'ng',typeof left==='number'&&left<=2?4500:2800);
   setTimeout(()=>{ pinBuf=''; updPD([]); }, 600);
 }
 function enterApp() {
@@ -1704,11 +1891,71 @@ function logout() {
   if(liveUnsub) { liveUnsub(); liveUnsub=null; }
   if(liveSessionsUnsub) { liveSessionsUnsub(); liveSessionsUnsub=null; }
   if(whTimer) { clearInterval(whTimer); whTimer=null; }
+  stopLead(); ldData={}; ldErr='';
+  const wasWorker=role==='worker';
   role=null; cWorker=null; pinBuf=''; updPD([]); selW=null; loginRole='admin'; adminSiteId=null; partnerScope=null;
-  localStorage.removeItem('lastWorker');
+  cachedSites=[]; cachedWorkers=[]; cachedPartners=[]; cachedRecords=[]; cachedLiveSessions=[]; cachedReqs=[];
+  if(wasWorker) localStorage.removeItem('lastWorker');   // 근로자가 로그아웃한 경우에만 '바로 진입'을 끈다 (관리자가 나가는 것은 근로자 쪽과 무관)
   directWorkerId=null;
   showScreen('s-login');
   selRole(startRole());
+  // 이 기기에 적힌 역할을 지우고 새 로그인 정보로 바꾼다 (다음 들어가기는 이 작업이 끝난 뒤 진행)
+  authReady=dropAuth();
+}
+async function dropAuth() {
+  const name=doorName, a=auth, g=gateCall;              // 나가는 문
+  if(name==='admin') useDoor('worker');                 // 화면은 곧바로 근로자 문 기준으로 (이 줄까지는 logout 안에서 바로 실행됨)
+  try { await withTimeout(g({ op:'leave' }),6000); } catch(e) {}
+  try {
+    await a.signOut();
+    if(name==='admin') doorClaims.admin={};             // 관리자 문은 다음에 들어갈 때 새로 만든다
+    else { await a.signInAnonymously(); await loadClaims(false); }
+  } catch(e) { console.warn('re-auth err',e); }
+}
+// ── 본사 비밀번호 (정해 둔 경우에만 입구가 보임) ──
+function openHqPw() { document.getElementById('hq-pw').value=''; om('m-hqpw'); setTimeout(()=>document.getElementById('hq-pw').focus(),50); }
+async function hqLogin() {
+  const pw=document.getElementById('hq-pw').value;
+  if(!pw||loginBusy) return;
+  const btn=document.getElementById('hq-go'); btn.disabled=true;
+  setBusy(true);
+  try {
+    await authReady;
+    await withTimeout(openDoor('admin'),12000);
+    const r=await withTimeout(gate('enter',{kind:'hq',pw}),15000);
+    if(!r.ok) {
+      useDoor('worker');
+      toast(r.reason==='locked'?`여러 번 틀려서 잠겼습니다. ${Math.max(1,Math.ceil((r.wait||600)/60))}분 뒤에 다시 시도해 주세요`:(typeof r.left==='number'&&r.left<=2?`비밀번호가 맞지 않습니다 · ${r.left}번 더 틀리면 10분 동안 잠깁니다`:'비밀번호가 맞지 않습니다'),'ng',4500);
+      document.getElementById('hq-pw').value=''; return;
+    }
+    cm('m-hqpw'); document.getElementById('hq-pw').value='';
+    await finishLogin(r);
+  } catch(e) { if(role!=='admin') useDoor('worker'); console.warn('hq login err',e); toast('연결이 원활하지 않습니다. 잠시 뒤 다시 시도해 주세요','ng'); }
+  finally { setBusy(false); btn.disabled=false; }
+}
+async function saveHqPw() {
+  const a=document.getElementById('hp1').value, b=document.getElementById('hp2').value;
+  if(a.length<8) { toast('8자 이상으로 정해 주세요','ng'); return; }
+  if(/^\d+$/.test(a)&&a.length<10) { toast('숫자만 쓰려면 10자리 이상으로 정해 주세요','ng'); return; }
+  if(a!==b) { toast('두 칸의 비밀번호가 서로 다릅니다','ng'); return; }
+  try {
+    await withTimeout(gate('setup',{act:'hqpw',pw:a}),15000);
+    document.getElementById('hp1').value=''; document.getElementById('hp2').value='';
+    hqPwUnset=false; bootInfo.hqpw=true; try { localStorage.setItem('bootInfo',JSON.stringify(bootInfo)); } catch(e) {}
+    showHqPwState();
+    toast('본사 비밀번호를 저장했습니다','ok');
+  } catch(e) { console.warn(e); toast('저장하지 못했습니다'+(e&&e.message&&e.code==='functions/invalid-argument'?' · '+e.message:''),'ng'); }
+}
+function showHqPwState() {
+  const el=document.getElementById('hp-state'); if(!el) return;
+  el.textContent=hqPwUnset?'아직 정하지 않았습니다. 지금은 4자리 본사 관리자 PIN으로 들어옵니다.':'사용 중입니다. 본사 관리자 화면은 이 비밀번호로만 들어옵니다.';
+  el.style.color=hqPwUnset?'var(--warn)':'var(--ok)';
+}
+async function syncPublic() {
+  const btn=document.getElementById('sync-btn'); btn.disabled=true;
+  try { const r=await withTimeout(gate('setup',{act:'sync'}),30000); toast(`다시 맞췄습니다 · 사업장 ${r.sites}곳, 근로자 ${r.workers}명`,'ok'); }
+  catch(e) { console.warn(e); toast('처리하지 못했습니다. 잠시 뒤 다시 눌러 주세요','ng'); }
+  finally { btn.disabled=false; }
 }
 // PC 레이아웃은 관리자·협력사·고객사 화면에만 적용 (근로자 화면은 항상 폰 형태)
 function setDesk(on) { document.documentElement.classList.toggle('desk', !!on); }
@@ -1741,9 +1988,9 @@ function applyRole() {
       ['as','aw','aset','wh','wr'].forEach(n=>document.getElementById('bn-'+n).classList.add('hid'));
       document.getElementById('btn-add-worker').style.display='none';
     } else {
-      // 슈퍼 관리자
-      rb.textContent='관리자'; rb.className='rb rba';
-      document.getElementById('hdr-t').textContent='브릭IFM 관리자';
+      // 본사 관리자
+      rb.textContent='본사 관리자'; rb.className='rb rba';
+      document.getElementById('hdr-t').textContent='브릭IFM 본사 관리자';
       ['ah','ar','as','aw','aset'].forEach(n=>document.getElementById('bn-'+n).classList.remove('hid'));
       document.getElementById('btn-add-worker').style.display='';
       ['wh','wr'].forEach(n=>document.getElementById('bn-'+n).classList.add('hid'));
@@ -1762,13 +2009,15 @@ function applyRole() {
   setHdrSub();
   applyReqTabs();
 }
-// 머리글 둘째 줄: 근로자는 직무와 오늘 날짜, 고객사는 창구 안내, 관리자는 없음
+// 머리글 둘째 줄: 근로자는 직무와 오늘 날짜(현장대리인이면 앞에 표시), 관리자는 없음
 function setHdrSub() {
   const el=document.getElementById('hdr-s'); if(!el) return;
   if(role==='client') el.textContent='브릭IFM 고객 창구'+(clientUser&&clientUser.name?' · '+clientUser.name:'');
   else if(role==='worker'&&cWorker) {
     const duty=(sess&&sess.checkIn&&!sess.checkOut&&sess.duty)||cWorker.duty||'';
-    el.textContent=(duty&&duty!=='전체'?duty+' · ':'')+todayLabel();
+    // 현장대리인은 앞에 표시하고, 한 줄에 들어가도록 요일은 뺀다
+    const dn=new Date(), dty=(duty&&duty!=='전체'?duty+' · ':'');
+    el.textContent=isLead()?'현장대리인 · '+dty+`${dn.getMonth()+1}월 ${dn.getDate()}일`:dty+todayLabel();
   } else el.textContent='';
 }
 
@@ -1790,10 +2039,11 @@ function goTab(t) {
   updReqBadge();
   if(t==='cq') renderClientReq();
   if(t==='cs') startClientStatus(); else stopClientStatus();
+  if(t==='ld') startLead(); else stopLead();
   if(t==='as') renderSites();
   if(t==='aw') renderWorkers();
   if(t==='aset') {
-    renderPartners(); loadNotifyCfg();
+    renderPartners(); loadNotifyCfg(); showHqPwState();
     const rs=document.getElementById('report-site');
     if(rs) rs.innerHTML='<option value="">전체 사업장</option>'+cachedSites.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
     if(!document.getElementById('report-month').value) {
@@ -2017,7 +2267,7 @@ async function doCheckIn(pickedSiteId=null) {
     toast('이미 출근한 상태예요','wa'); return;
   }
   const mySites=getWorkerSites(cWorker);
-  if(!mySites.length) { toast('소속 사업장 없음. 관리자에게 문의하세요','ng'); return; }
+  if(!mySites.length) { toast('소속 사업장 없음. 본사 담당자에게 문의하세요','ng'); return; }
   // 다중 소속 + 사업장 미지정 → 선택 모달
   if(!pickedSiteId && mySites.length>1) {
     showSitePicker(mySites);
@@ -2701,7 +2951,7 @@ function openSite(id=null) {
   document.getElementById('s-rad').value=s?.rad||'100';
   document.getElementById('s-lat').value=s?.lat||'';
   document.getElementById('s-lng').value=s?.lng||'';
-  document.getElementById('s-apin').value=s?.adminPin||'';
+  renderLeadPick(id, s?.leads||[]);
   document.getElementById('s-eid').value=id||'';
   document.getElementById('s-mgr').value=s?.mgrName||'';
   document.getElementById('s-mgrtel').value=s?.mgrPhone||'';
@@ -2719,17 +2969,9 @@ function openSite(id=null) {
 async function saveSite() {
   const name=document.getElementById('s-name').value.trim();
   if(!name) { toast('사업장명 필요','ng'); return; }
-  const siteAdminPin=document.getElementById('s-apin').value.trim();
-  if(siteAdminPin && siteAdminPin.length!==4) { toast('사업장 관리자 PIN은 4자리여야 합니다','ng'); return; }
   const eid=document.getElementById('s-eid').value;
-  // PIN 중복 체크
-  if(siteAdminPin) {
-    if(siteAdminPin===adminPin) { toast('슈퍼 관리자 PIN과 동일합니다','ng'); return; }
-    const dup=cachedSites.find(s=>s.adminPin===siteAdminPin&&s.id!==eid);
-    if(dup) { toast(`${dup.name} 사업장과 PIN이 중복됩니다`,'ng'); return; }
-    const pDup=cachedPartners.find(p=>p.pin===siteAdminPin);
-    if(pDup) { toast(`${pDup.name} 협력사 PIN과 중복됩니다`,'ng'); return; }
-  }
+  // 현장대리인: 이 사업장 소속 근로자 중 체크한 사람
+  const leads=[...document.querySelectorAll('#s-leads .lead-ck:checked')].map(x=>x.value);
   // 직무 수집
   const fields=document.querySelectorAll('.duty-field');
   const duties=[];
@@ -2744,9 +2986,9 @@ async function saveSite() {
     const cn=f.querySelector('.client-name').value.trim();
     const cp=f.querySelector('.client-pin').value.trim();
     if(!cn&&!cp) continue;
-    if(!cn) { toast('고객사 계정 이름을 입력하세요','ng'); return; }
+    if(!cn) { toast('고객사 담당자 이름을 입력하세요','ng'); return; }
     if(!/^\d{4}$/.test(cp)) { toast(`${cn} 계정 PIN은 숫자 4자리여야 합니다`,'ng'); return; }
-    if(clientUsers.some(u=>u.pin===cp)) { toast('고객사 계정끼리 PIN이 겹칩니다','ng'); return; }
+    if(clientUsers.some(u=>u.pin===cp)) { toast('고객사 담당자끼리 PIN이 겹칩니다. 사람마다 다르게 넣어 주세요','ng'); return; }
     clientUsers.push({name:cn,pin:cp});
   }
   // 요청 알림 받을 번호 수집
@@ -2769,7 +3011,8 @@ async function saveSite() {
     rad:document.getElementById('s-rad').value,
     lat:document.getElementById('s-lat').value,
     lng:document.getElementById('s-lng').value,
-    adminPin:siteAdminPin||'',
+    adminPin:'',
+    leads,
     duties,
     tasks:duties.length?duties[0].tasks:'',
     taskCheck:document.getElementById('s-tchk').checked,
@@ -2793,7 +3036,6 @@ const nameCol=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
 const koCmp=(a,b)=>nameCol.compare(String(a||''),String(b||''));
 function setSort(kind,k) { if(kind==='site') { siteSort=k; renderSites(); } else { workerSort=k; renderWorkers(); } }
 function sortBtns(kind,cur,opts) { return '<span>정렬</span>'+opts.map(([k,t])=>`<button type="button" class="${cur===k?'on':''}" onclick="setSort('${kind}','${k}')">${t}</button>`).join(''); }
-function shareSiteAdmin(id) { const s=cachedSites.find(x=>x.id===id); if(s&&s.adminPin) shareSiteAdminLink(s.name,s.adminPin); }
 function renderSites() {
   const el=document.getElementById('sites-list'), sb=document.getElementById('as-search'), cnt=document.getElementById('as-count');
   document.getElementById('as-sort').innerHTML=sortBtns('site',siteSort,[['name','가나다'],['workers','근로자 수']]);
@@ -2810,14 +3052,14 @@ function renderSites() {
   const edit=s=>`<button class="btn bq bsm" onclick="openSite('${s.id}')">수정</button><button class="btn bq dng bsm" onclick="delSite('${s.id}')">삭제</button>`;
   if(isDesk()) {
     // PC: 표(나열식)
-    const links=s=>(s.adminPin?`<button class="btn bq bsm" title="사업장 관리자 링크 공유" onclick="shareSiteAdmin('${s.id}')">관리자</button>`:'')
-      +(s.clientUsers||[]).map((u,i)=>`<button class="btn bq bsm" title="고객사 링크 보내기" onclick="shareClientLink('${s.id}',${i})">고객사 · ${esc(u.name)}</button>`).join('');
-    el.innerHTML=`<div class="rtw"><table class="rtable lst stk"><thead><tr><th class="num">#</th><th>사업장</th><th>직무 · 업무</th><th class="r">근로자</th><th>출근 인정</th><th class="c-lo">담당 매니저</th><th>링크 보내기</th><th></th></tr></thead><tbody>`
+    const links=s=>(s.clientUsers||[]).map((u,i)=>`<button class="btn bq bsm" title="고객사 담당자에게 전용 페이지 링크 보내기" onclick="shareClientLink('${s.id}',${i})">고객사 · ${esc(u.name)}</button>`).join('');
+    el.innerHTML=`<div class="rtw"><table class="rtable lst stk"><thead><tr><th class="num">#</th><th>사업장</th><th>직무 · 업무</th><th class="r">근로자</th><th>출근 인정</th><th class="c-lo">현장대리인</th><th class="c-lo">본사 담당자</th><th>링크 보내기</th><th></th></tr></thead><tbody>`
       +rows.map((x,i)=>{const s=x.s; return `<tr class="st-row"><td class="num">${i+1}</td>
         <td class="nm"><b>${esc(s.name)}</b><small>${esc(s.address||'주소 미설정')}</small></td>
         <td><div class="tags">${dutyTags(x)||'<span class="mut">-</span>'}</div></td>
         <td class="mono r">${x.workers}명</td>
         <td>${s.lat?`<span class="mono">반경 ${s.rad||100}m</span>`:'<span class="tag twa">GPS 미설정</span>'}</td>
+        <td class="c-lo">${leadCell(s)}</td>
         <td class="c-lo">${s.mgrName?esc(s.mgrName):'<span class="mut">-</span>'}</td>
         <td class="lk"><div class="tags">${links(s)||'<span class="mut">-</span>'}</div></td>
         <td><div class="acts">${edit(s)}</div></td></tr>`;}).join('')
@@ -2825,12 +3067,11 @@ function renderSites() {
     return;
   }
   el.innerHTML=rows.map(x=>{const s=x.s;
-    const links=(s.adminPin?`<button class="btn bq bsm bfw" onclick="shareSiteAdmin('${s.id}')">관리자 링크 공유</button>`:'')
-      +(s.clientUsers||[]).map((u,i)=>`<button class="btn bq bsm bfw" onclick="shareClientLink('${s.id}',${i})">고객사 링크 보내기 · ${esc(u.name)}</button>`).join('');
+    const links=(s.clientUsers||[]).map((u,i)=>`<button class="btn bq bsm bfw" onclick="shareClientLink('${s.id}',${i})">고객사 링크 보내기 · ${esc(u.name)}</button>`).join('');
     return `<div class="site-card">
       <div class="sch"><div style="min-width:0"><div class="scn">${esc(s.name)}</div><div class="scm">${esc(s.address||'주소 미설정')}</div></div>
         <div class="acts">${edit(s)}</div></div>
-      <div class="sc-meta"><span>근로자 ${x.workers}명</span><span>출근 반경 ${s.rad||100}m</span><span>업무 ${x.total}개</span>${s.lat?'':'<span class="w">GPS 미설정</span>'}${s.adminPin?'<span>관리자 PIN 설정됨</span>':''}</div>
+      <div class="sc-meta"><span>근로자 ${x.workers}명</span><span>출근 반경 ${s.rad||100}m</span><span>업무 ${x.total}개</span>${s.lat?'':'<span class="w">GPS 미설정</span>'}${leadNames(s).length?`<span>현장대리인 ${esc(leadNames(s).join(', '))}</span>`:((s.clientUsers||[]).length?'<span class="w">현장대리인 미지정</span>':'')}</div>
       ${dutyTags(x)?`<div class="tags">${dutyTags(x)}</div>`:''}
       ${links?`<div class="sc-acts">${links}</div>`:''}
     </div>`;
@@ -2880,10 +3121,8 @@ async function savePartner() {
   if(!name) { toast('협력사명 필요','ng'); return; }
   if(pin.length!==4) { toast('PIN은 4자리여야 합니다','ng'); return; }
   const eid=document.getElementById('p-eid').value;
-  // PIN 중복 체크 (슈퍼·사업장·타 협력사)
-  if(pin===adminPin) { toast('슈퍼 관리자 PIN과 동일합니다','ng'); return; }
-  const sDup=cachedSites.find(s=>s.adminPin===pin);
-  if(sDup) { toast(`${sDup.name} 사업장 관리자 PIN과 중복됩니다`,'ng'); return; }
+  // PIN 중복 체크 (본사 관리자 · 다른 협력사)
+  if(pin===adminPin) { toast('본사 관리자 PIN과 동일합니다','ng'); return; }
   const pDup=cachedPartners.find(p=>p.pin===pin&&p.id!==eid);
   if(pDup) { toast(`${pDup.name} 협력사와 PIN이 중복됩니다`,'ng'); return; }
   const siteIds=Array.from(document.querySelectorAll('.p-site-cb:checked')).map(cb=>cb.value);
@@ -2910,8 +3149,8 @@ function sharePartnerLink(id) {
   if(!p) return;
   const base=location.href.replace(/\/[^\/]*(\?.*)?$/,'');
   const appUrl=base+'/index.html?admin';
-  const msg=`[브릭IFM 현장관리]\n\n${p.name} 담당 현장 근태 조회 계정입니다.\n\n📲 접속: ${appUrl}\n🔑 관리자 PIN: ${p.pin}\n\n접속 후 PIN 4자리 입력\n담당 현장의 실시간 현황·근무 기록을 확인할 수 있습니다.`;
-  if(navigator.share) { navigator.share({title:`${p.name} 관리자`,text:msg}).catch(()=>{}); }
+  const msg=`[브릭IFM 현장관리]\n\n${p.name} 담당 현장 근태 조회 계정입니다.\n\n📲 접속: ${appUrl}\n🔑 협력사 관리자 PIN: ${p.pin}\n\n접속 후 PIN 4자리 입력\n담당 현장의 실시간 현황·근무 기록을 확인할 수 있습니다.`;
+  if(navigator.share) { navigator.share({title:`${p.name} 협력사 관리자`,text:msg}).catch(()=>{}); }
   else {
     navigator.clipboard.writeText(msg).then(()=>toast('협력사 링크+PIN 복사됨!','ok')).catch(()=>{
       const t=document.createElement('textarea');t.value=msg;t.style.cssText='position:fixed;left:-9999px';
@@ -2948,22 +3187,6 @@ async function seedJustcare() {
   } catch(e) { toast('세팅 실패: '+e.message,'ng'); console.warn(e); }
 }
 
-function shareSiteAdminLink(siteName, pin) {
-  const base=location.href.replace(/\/[^\/]*(\?.*)?$/,'');
-  const appUrl=base+'/index.html?admin';
-  const msg=`[브릭IFM 현장관리]\n\n${siteName} 사업장 실시간 근태 모니터링\n\n📲 접속: ${appUrl}\n🔑 관리자 PIN: ${pin}\n\n접속 후 PIN 4자리 입력\n\n현황 조회 · 기록 확인 · 강제 체크아웃 가능`;
-  if(navigator.share) {
-    navigator.share({title:`${siteName} 관리자`, text:msg}).catch(()=>{});
-  } else {
-    navigator.clipboard.writeText(msg).then(()=>{
-      toast('관리자 링크+PIN 복사됨!','ok');
-    }).catch(()=>{
-      const t=document.createElement('textarea');t.value=msg;t.style.cssText='position:fixed;left:-9999px';
-      document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);
-      toast('관리자 링크+PIN 복사됨!','ok');
-    });
-  }
-}
 
 // ══════════════════════════════════════
 // WORKERS
@@ -3044,7 +3267,7 @@ function renderWorkers() {
   if(isDesk()) {
     // PC: 표(나열식)
     el.innerHTML=`<div class="rtw"><table class="rtable lst${canEdit?' stk':''}"><thead><tr><th class="num">#</th><th>이름</th><th>사업장</th><th class="c-lo">직무</th><th>번호 뒤 4자리</th><th>출퇴근 링크</th>${canEdit?'<th></th>':''}</tr></thead><tbody>`
-      +shown.map((w,i)=>{const sn=sitesOf(w); return `<tr class="wk-row"><td class="num">${i+1}</td><td><b>${esc(w.name)}</b></td>
+      +shown.map((w,i)=>{const sn=sitesOf(w); return `<tr class="wk-row"><td class="num">${i+1}</td><td><b>${esc(w.name)}</b>${leadSites(w).length?' <span class="tag tok">현장대리인</span>':''}</td>
         <td class="wrap">${sn.length?esc(sn.join(', ')):'<span class="tag twa">사업장 미지정</span>'}</td>
         <td class="mut c-lo">${w.duty?esc(w.duty):'전체'}</td>
         <td class="mono">${w.tel4?esc(w.tel4):'<span class="tag twa">없음</span>'}</td>
@@ -3057,7 +3280,7 @@ function renderWorkers() {
     const sn=sitesOf(w);
     const siteLabel=sn.length>1?`${sn[0]} 외 ${sn.length-1}곳`:(sn[0]||'사업장 미지정');
     return `<div class="wr">
-      <div class="wi2"><div class="wn2">${esc(w.name)}</div><div class="ws2" title="${esc(sn.join(', '))}">${esc(siteLabel)}${w.duty?' · '+esc(w.duty):''}${w.tel4?'':' · <span class="w">번호 뒤 4자리 없음</span>'}</div></div>
+      <div class="wi2"><div class="wn2">${esc(w.name)}${leadSites(w).length?' <span class="tag tok">현장대리인</span>':''}</div><div class="ws2" title="${esc(sn.join(', '))}">${esc(siteLabel)}${w.duty?' · '+esc(w.duty):''}${w.tel4?'':' · <span class="w">번호 뒤 4자리 없음</span>'}</div></div>
       <div class="acts"><button class="btn bq bsm" onclick="shareWorker('${w.id}')">링크</button>${edit(w)}</div>
     </div>`;
   }).join('');
@@ -3094,7 +3317,7 @@ async function chgPin() {
     await C.config().doc('settings').update({ adminPin: a });
     adminPin=a;
     document.getElementById('np1').value=''; document.getElementById('np2').value='';
-    toast('관리자 PIN 변경됨','ok');
+    toast('본사 관리자 PIN 변경됨','ok');
   } catch(e) { toast('변경 실패','ng'); }
 }
 async function exportCSV() {
@@ -3253,7 +3476,7 @@ function showClientLogin(site,failed) {
   document.querySelector('.b-sub').textContent=site?'브릭IFM 고객 창구 · 요청과 처리 현황':'';
   if(site) document.title=site.name+' · BRICK IFM';
   const ok=!!(site&&(site.clientUsers||[]).length);
-  setLoginText(ok?'접속 PIN 4자리를 입력해 주세요':(failed?'연결에 실패했습니다. 새로고침 해주세요.':'사용할 수 없는 주소입니다. 담당 매니저에게 문의해주세요.'),'');
+  setLoginText(ok?'접속 PIN 4자리를 입력해 주세요':(failed?'연결에 실패했습니다. 새로고침 해주세요.':'사용할 수 없는 주소입니다. 브릭IFM 담당자에게 문의해 주세요.'),'');
   showKeys(ok); renderLHint();
 }
 function clientTryLogin() {
@@ -3287,10 +3510,11 @@ document.addEventListener('keydown',e=>{
 });
 
 // ── 범위 · 탭 표시 ──
-// 고객사 계정이 등록된 사업장에서만 「요청」 기능이 켜짐 (그 외 사업장은 화면 변화 없음)
+// 고객사 담당자 계정이 등록된 사업장에서만 「요청」 기능이 켜짐 (그 외 사업장은 화면 변화 없음)
+// 근로자 중에서는 그 사업장의 현장대리인으로 지정된 사람만 요청을 보고 처리한다
 function reqSitesInScope() {
   const on=cachedSites.filter(s=>(s.clientUsers||[]).length);
-  if(role==='worker') { const ids=getWorkerSites(cWorker); return on.filter(s=>ids.includes(s.id)); }
+  if(role==='worker') { const ids=leadSites().map(s=>s.id); return on.filter(s=>ids.includes(s.id)); }
   if(role==='admin') return on.filter(s=>inAdminScope(s.id));
   return [];
 }
@@ -3302,18 +3526,19 @@ function applyReqTabs() {
   if(role!=='admin'&&role!=='worker') return;
   ['cq','cs'].forEach(n=>document.getElementById('bn-'+n).classList.add('hid'));
   document.getElementById('bn-rq').classList.toggle('hid',!reqTabEnabled());
+  document.getElementById('bn-ld').classList.toggle('hid',!isLead());
+  setHdrSub();
 }
 function reqInScope(r) {
   if(role==='client') return !!clientSite&&r.siteId===clientSite.id;
-  if(role==='worker') return getWorkerSites(cWorker).includes(r.siteId);
+  if(role==='worker') return leadSites().some(s=>s.id===r.siteId);
   if(role==='admin') return inAdminScope(r.siteId);
   return false;
 }
 function staffName() {
   if(role==='worker') return cWorker.name;
   if(partnerScope) return partnerScope.name;
-  if(adminSiteId) return '현장 관리자';
-  return '브릭IFM 매니저';
+  return '브릭IFM 담당자';
 }
 function getReqCats(site) {
   const names=site?getSiteDuties(site).map(d=>d.name).filter(n=>n&&n!=='기본'):[];
@@ -3435,7 +3660,7 @@ function renderClientReq() {
     +`<div class="rq-col${done.length?'':' empty'}"><div class="rq-sec">처리 완료</div>${done.map(r=>reqCard(r,o)).join('')||'<div class="rq-none">없음</div>'}</div>`;
   const s=clientSite, m=document.getElementById('cq-mgr');
   m.innerHTML=(s&&(s.mgrName||s.mgrPhone))?`<div class="card mgr">
-      <div><small>담당 매니저</small><b>${esc(s.mgrName||'브릭IFM')}</b></div>
+      <div><small>브릭IFM 담당자</small><b>${esc(s.mgrName||'브릭IFM')}</b></div>
       ${s.mgrPhone?`<a class="btn bo bsm" href="tel:${esc(s.mgrPhone.replace(/[^0-9+]/g,''))}">${ic('phone',16)}${esc(s.mgrPhone)}</a>`:''}
     </div>`:'';
 }
@@ -3667,7 +3892,7 @@ function addAlertField(name='',phone='') {
 }
 async function loadSiteAlerts(id) {
   const box=document.getElementById('s-alerts'), hint=document.getElementById('s-alert-hint'), add=document.getElementById('s-alert-add');
-  const base='고객 요청이 등록되면 이 번호의 카카오톡으로 알림이 갑니다 (예: 미화 팀장, 본사 담당자)';
+  const base='고객 요청이 등록되면 이 번호의 카카오톡으로 알림이 갑니다 (예: 현장대리인, 본사 담당자)';
   box.innerHTML=''; hint.textContent=base; hint.style.color=''; add.disabled=false;
   if(!id) { siteAlertState='ok'; return; }
   siteAlertState='loading'; add.disabled=true; hint.textContent='알림 번호 불러오는 중...';
@@ -3730,7 +3955,7 @@ function addClientField(name='',pin='') {
 function shareClientLink(siteId,idx) {
   const s=cachedSites.find(x=>x.id===siteId), u=s&&(s.clientUsers||[])[idx];
   if(!u) return;
-  const msg=`[BRICK IFM] ${s.name} 전용 페이지\n\n${u.name}님, 미화·세탁 관련 요청과 처리 결과를 아래 주소에서 확인하실 수 있습니다.\n\n👉 ${CLIENT_BASE}?c=${s.id}\n접속 PIN: ${u.pin}\n\n· 요청 등록 → 담당자 확인 → 처리 완료까지 실시간으로 표시됩니다\n· 한 번 로그인하면 다음부터는 주소만 열면 됩니다${s.mgrName||s.mgrPhone?`\n· 담당 매니저: ${[s.mgrName,s.mgrPhone].filter(x=>x).join(' ')}`:''}`;
+  const msg=`[BRICK IFM] ${s.name} 전용 페이지\n\n${u.name}님, 미화·세탁 관련 요청과 처리 결과를 아래 주소에서 확인하실 수 있습니다.\n\n👉 ${CLIENT_BASE}?c=${s.id}\n접속 PIN: ${u.pin}\n\n· 요청 등록 → 담당자 확인 → 처리 완료까지 실시간으로 표시됩니다\n· 한 번 로그인하면 다음부터는 주소만 열면 됩니다${s.mgrName||s.mgrPhone?`\n· 브릭IFM 담당자: ${[s.mgrName,s.mgrPhone].filter(x=>x).join(' ')}`:''}`;
   if(navigator.share) { navigator.share({title:`${s.name} 전용 페이지`,text:msg}).catch(()=>{}); }
   else {
     navigator.clipboard.writeText(msg).then(()=>toast('고객사 링크+PIN 복사됨!','ok')).catch(()=>{
@@ -3756,7 +3981,80 @@ function om(id){document.getElementById(id).classList.add('on');}
 function cm(id){document.getElementById(id).classList.remove('on');}
 document.querySelectorAll('.mo').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('on');}));
 function toast(msg,t='',ms=2800){const e=document.getElementById('toast');e.textContent=msg;e.className='toast on'+(t?` ${t}2`:'');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms);}
-function pinHelp(){alert('기본 관리자 PIN: 0000\n근로자 PIN은 관리자가 설정합니다.');}
+// ══════════════════════════════════════
+// 현장대리인 (v27 · 2026-12-17)
+//  사업장마다 소속 근로자 중에서 지정한다(여러 명 가능, 사업장 등록 화면).
+//  지정된 근로자는 본인 출퇴근을 그대로 하면서, 자기 현장의 오늘 인원(「현장」)과 고객 요청(「요청」)을 본다.
+//  예전의 사업장 관리자용 PIN 입구는 없앴다. 본사 담당자는 본사 관리자 화면에서 전 사업장을 본다.
+// ══════════════════════════════════════
+function leadSites(w) {                       // 이 근로자가 현장대리인으로 지정된 사업장 (지금도 그 사업장 소속인 경우만)
+  w=w||cWorker; if(!w) return [];
+  const ids=getWorkerSites(w);
+  return cachedSites.filter(s=>ids.includes(s.id)&&Array.isArray(s.leads)&&s.leads.includes(w.id));
+}
+function isLead() { return role==='worker'&&leadSites().length>0; }
+function leadNames(s) {                       // 사업장의 현장대리인 이름 (본사 관리자 화면용)
+  return (Array.isArray(s.leads)?s.leads:[]).map(id=>cachedWorkers.find(w=>w.id===id&&getWorkerSites(w).includes(s.id))).filter(w=>w).map(w=>w.name);
+}
+function leadCell(s) {
+  const n=leadNames(s);
+  if(n.length) return esc(n.join(', '));
+  return (s.clientUsers||[]).length?'<span class="tag twa">미지정</span>':'<span class="mut">-</span>';
+}
+// 사업장 등록 화면: 소속 근로자 중에서 체크
+function renderLeadPick(siteId, leads) {
+  const el=document.getElementById('s-leads'); if(!el) return;
+  const ws=siteId?cachedWorkers.filter(w=>getWorkerSites(w).includes(siteId)).sort((a,b)=>koCmp(a.name,b.name)):[];
+  if(!ws.length) { el.innerHTML=`<div class="lead-empty">${siteId?'이 사업장에 등록된 근로자가 없습니다. 근로자를 먼저 등록해 주세요':'사업장과 근로자를 먼저 등록한 뒤에 지정할 수 있습니다'}</div>`; return; }
+  el.innerHTML=ws.map(w=>`<label class="lead-row"><input type="checkbox" class="lead-ck" value="${esc(w.id)}"${leads.includes(w.id)?' checked':''}><span>${esc(w.name)}${w.duty&&w.duty!=='전체'?` <small>${esc(w.duty)}</small>`:''}</span></label>`).join('');
+}
+// 「현장」 탭: 서버가 만든 오늘 요약(이름 · 직무 · 출퇴근 시각 · 기록 없는 소속 인원)을 1분마다 받는다. 다른 사람의 출퇴근 원본은 읽지 않는다
+let ldTimer=null, ldData={}, ldErr='';
+function stopLead() { if(ldTimer) { clearInterval(ldTimer); ldTimer=null; } }
+function startLead() {
+  stopLead(); renderLead();
+  if(!isLead()) return;
+  const load=async()=>{
+    const sites=leadSites();
+    try {
+      const rs=await Promise.all(sites.map(x=>withTimeout(gate('today',{site:x.id}),15000)));
+      ldData={}; sites.forEach((x,i)=>{ ldData[x.id]=rs[i]; }); ldErr='';
+    } catch(e) { console.warn('lead today err',e); ldErr='현장 인원을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요'; }
+    if(document.getElementById('tp-ld').classList.contains('on')) renderLead();
+  };
+  load();
+  ldTimer=setInterval(load,60000);
+}
+function renderLead() {
+  const el=document.getElementById('ld-body'); if(!el) return;
+  const sites=leadSites();
+  document.getElementById('ld-sub').textContent=(sites.length===1?sites[0].name+' · ':'')+todayLabel();
+  if(!sites.length) { el.innerHTML='<div class="empty"><div class="empty-text">현장대리인으로 지정된 사업장이 없습니다</div></div>'; return; }
+  el.innerHTML=(ldErr?`<div class="ld-err">${esc(ldErr)}</div>`:'')+sites.map(st=>{
+    const d=ldData[st.id], head=sites.length>1?`<div class="ld-site">${esc(st.name)}</div>`:'';
+    if(!d) return head+(ldErr?'':'<div class="ld-none">불러오는 중입니다</div>');
+    const list=[...(d.list||[])].sort((a,b)=>(b.on-a.on)||String(a.name).localeCompare(String(b.name)));
+    const none=d.none||[], onN=list.filter(x=>x.on).length;
+    return head+`<div class="sr" style="grid-template-columns:repeat(3,1fr)">
+        <div class="sbox"><div class="snum" style="color:var(--ok)">${onN}</div><div class="slbl">근무 중</div></div>
+        <div class="sbox"><div class="snum" style="color:var(--muted)">${list.length-onN}</div><div class="slbl">근무 종료</div></div>
+        <div class="sbox"><div class="snum" style="color:var(--${none.length?'warn':'muted'})">${none.length}</div><div class="slbl">기록 없음</div></div>
+      </div>`
+      +(list.length?'':'<div class="ld-none">아직 오늘 출근한 인원이 없습니다</div>')
+      +list.map(x=>`<div class="cs-row">
+          <div class="wa2">${esc(ini(x.name))}</div>
+          <div style="flex:1;min-width:0"><div class="cs-n">${esc(x.name)}</div><div class="cs-d">${x.duty&&x.duty!=='전체'?esc(x.duty)+' · ':''}출근 ${fmtT(x.in)}${x.out?' · 퇴근 '+fmtT(x.out):''}</div></div>
+          ${x.on?'<span class="tag tok">근무 중</span>':'<span class="tag tgy">근무 종료</span>'}
+        </div>`).join('')
+      +(none.length?`<div class="ld-t">오늘 출근 기록이 없는 소속 인원 ${none.length}명</div>`+none.map(x=>`<div class="cs-row ld-off">
+          <div class="wa2">${esc(ini(x.name))}</div>
+          <div style="flex:1;min-width:0"><div class="cs-n">${esc(x.name)}</div>${x.duty&&x.duty!=='전체'?`<div class="cs-d">${esc(x.duty)}</div>`:''}</div>
+          <span class="tag twa">기록 없음</span>
+        </div>`).join(''):'');
+  }).join('');
+}
+
+function pinHelp(){alert('본사 관리자 PIN은 본사에서 정합니다.\n근로자 비밀번호는 본사 관리자가 정합니다.\n여러 번 틀리면 10분 동안 잠깁니다.');}
 
 // ══════════════════════════════════════
 // 뒤로가기 종료 방지

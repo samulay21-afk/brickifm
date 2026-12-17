@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brickifm-v26';
+const CACHE_NAME = 'brickifm-v27';
 const ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.url.includes('firestore') ||
       e.request.url.includes('googleapis') ||
       e.request.url.includes('firebasestorage') ||
-      e.request.url.includes('gstatic')) {
+      e.request.url.includes('gstatic') ||
+      e.request.url.includes('cloudfunctions')) {
     return;
   }
 
